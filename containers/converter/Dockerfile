@@ -24,6 +24,12 @@ RUN curl -fsSL https://download.calibre-ebook.com/linux-installer.sh \
  && ln -s /opt/calibre/ebook-convert /usr/local/bin/ebook-convert \
  && ebook-convert --version
 
+# QtWebEngine (calibre's PDF output) links against ALSA even when rendering offscreen.
+# Kept as a separate layer so it doesn't invalidate the cached calibre download.
+RUN apt-get update && apt-get install -y --no-install-recommends libasound2 \
+  && rm -rf /var/lib/apt/lists/*
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+
 RUN useradd -m -u 10001 app && mkdir -p /tmp/jobs && chown -R app /tmp
 WORKDIR /srv
 COPY server/ ./server/
