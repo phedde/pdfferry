@@ -1,0 +1,19 @@
+{
+  "name": "pdfferry",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "build:web": "pnpm --filter @pdfferry/web build",
+    "dev": "pnpm build:web && wrangler dev",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r run typecheck",
+    "cf-typegen": "wrangler types apps/api/worker-configuration.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply pdfferry --local"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0",
+    "typescript": "^7.0.2"
+  }
+}

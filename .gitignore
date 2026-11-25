@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.astro/
+.dev.vars
+.env
+*.log
+containers/converter/test/artifacts/
+containers/converter/test/fixtures/

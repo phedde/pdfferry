@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Turnstile test secret that always passes: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+SESSION_HMAC_KEY=dev-only-change-me-32-bytes-minimum-xxxxxxxx
+IP_SALT=dev-only-salt
