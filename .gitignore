@@ -9,3 +9,5 @@ containers/converter/test/artifacts/
 containers/converter/test/fixtures/
 test-results/
 playwright-report/
+test-files/
+.DS_Store

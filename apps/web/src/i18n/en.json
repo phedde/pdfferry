@@ -42,8 +42,11 @@
       "coldStart": "Starting the converter, this can take a few seconds.",
       "processing": "Converting",
       "done": "Ready",
-      "error": "Failed"
+      "error": "Failed",
+      "cancelled": "Cancelled"
     },
+    "cancel": "Cancel",
+    "cancelName": "Cancel converting {name}",
     "download": "Download PDF",
     "downloadName": "Download {name}",
     "retention": "Files are deleted automatically within 1 hour.",
@@ -63,6 +66,7 @@
     "ARCHIVE_TOO_LARGE": "This comic archive is too large to convert. It has too many pages or images that are too big.",
     "TIMEOUT": "This file took too long to convert. Very large or complex files sometimes can't be converted.",
     "NOT_FOUND": "This file is no longer available. Converted files are deleted after 1 hour.",
+    "CANCELLED": "You cancelled this conversion.",
     "INTERNAL": "Something went wrong on our side. Please try again.",
     "NETWORK": "The connection was lost. Check your internet connection and try again."
   },

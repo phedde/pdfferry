@@ -182,7 +182,7 @@ export default function ImageToPdfTool({ t }: ImageToPdfToolProps) {
     <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
       {label}
       <select
-        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-50"
+        class="self-start rounded-lg border border-slate-300 bg-white py-2 ps-3 pe-9 text-sm text-slate-900 hover:border-slate-400 focus:border-brand-600 disabled:opacity-50"
         value={value}
         disabled={busy || disabled}
         onChange={(e) => {

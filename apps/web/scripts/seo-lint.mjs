@@ -79,6 +79,30 @@ for (const file of pages) {
   }
 }
 
+// ---- sitemap and robots -----------------------------------------------------
+// Every indexable page is in the sitemap; nothing else is (no 404s, no noindex pages).
+try {
+  const sm = readFileSync(join(DIST, "sitemap-0.xml"), "utf8");
+  const listed = new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
+  const indexable = new Set();
+  for (const file of pages) {
+    const html = readFileSync(file, "utf8");
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    if (/<meta name="robots" content="noindex"/.test(html) || !canonical) continue;
+    indexable.add(new URL(canonical).pathname);
+  }
+  for (const p of indexable) if (!listed.has(p)) err("sitemap-0.xml", `missing ${p}`);
+  for (const p of listed) if (!indexable.has(p)) err("sitemap-0.xml", `lists ${p}, which is not an indexable page`);
+  for (const p of listed) if (p !== "/" && p.endsWith("/")) err("sitemap-0.xml", `trailing slash in ${p}`);
+  const robots = readFileSync(join(DIST, "robots.txt"), "utf8");
+  if (!/Disallow: \/$/m.test(robots)) {
+    if (!/^Disallow: \/api\/$/m.test(robots)) err("robots.txt", "must disallow /api/");
+    if (!/^Sitemap: .+\/sitemap-index\.xml$/m.test(robots)) err("robots.txt", "must point to the sitemap");
+  }
+} catch (e) {
+  err("sitemap", `could not read sitemap or robots.txt: ${e.message}`);
+}
+
 for (const [t, where] of titles) if (where.length > 1) err(where.join(", "), `duplicate title "${t}"`);
 for (const [d, where] of descs) if (where.length > 1) err(where.join(", "), `duplicate description "${d.slice(0, 50)}..."`);
 

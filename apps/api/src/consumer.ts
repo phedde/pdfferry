@@ -47,7 +47,7 @@ export async function processJob(env: Env, jobId: string, getStub: StubFactory):
     return { kind: "ack", status: "failed", code: "INTERNAL" };
   }
 
-  await markProcessing(env.DB, jobId);
+  if (!(await markProcessing(env.DB, jobId))) return { kind: "ack", status: "skipped" };
   const attempt = job.attempts + 1;
   const opts = JSON.parse(job.options_json) as ConvertOptions;
   const qs = new URLSearchParams({ from: job.source_format, paper: opts.paper, font: opts.font });
@@ -92,7 +92,9 @@ export async function processJob(env: Env, jobId: string, getStub: StubFactory):
   // Every instance busy. Requeue as a NEW delayed message so it doesn't use up queue retries,
   // and undo the attempt counter: being busy is not the job's fault.
   if (allBusy) {
-    await env.DB.prepare("UPDATE jobs SET status = 'queued', attempts = attempts - 1, updated_at = ? WHERE id = ?")
+    await env.DB.prepare(
+      "UPDATE jobs SET status = 'queued', attempts = attempts - 1, updated_at = ? WHERE id = ? AND status = 'processing'",
+    )
       .bind(Date.now(), jobId)
       .run();
     log({ evt: "all_busy", jobId, format: job.source_format });
@@ -105,13 +107,25 @@ export async function processJob(env: Env, jobId: string, getStub: StubFactory):
       await cancelBody(res);
       return failOrRetry(env, jobId, job.input_key, attempt, instance, durationMs, job.source_format);
     }
+    // Cancelled while converting? Throw the result away instead of storing it.
+    if ((await getJob(env.DB, jobId))?.status !== "processing") {
+      await cancelBody(res);
+      await env.FILES.delete(job.input_key);
+      log({ evt: "job_discarded", jobId, format: job.source_format, ms: durationMs, instance });
+      return { kind: "ack", status: "skipped", instance };
+    }
     const { readable, writable } = new FixedLengthStream(len);
     await Promise.all([
       env.FILES.put(job.output_key!, readable, { httpMetadata: { contentType: "application/pdf" } }),
       res.body.pipeTo(writable),
     ]);
     await env.FILES.delete(job.input_key);
-    await markDone(env.DB, jobId, { outputBytes: len, durationMs, instance });
+    if (!(await markDone(env.DB, jobId, { outputBytes: len, durationMs, instance }))) {
+      // Cancelled during the upload to R2: remove the orphaned output.
+      await env.FILES.delete(job.output_key!);
+      log({ evt: "job_discarded", jobId, format: job.source_format, ms: durationMs, instance });
+      return { kind: "ack", status: "skipped", instance };
+    }
     log({ evt: "job_done", jobId, format: job.source_format, bytes: len, ms: durationMs, instance });
     return { kind: "ack", status: "done", instance };
   }

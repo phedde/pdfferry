@@ -148,3 +148,45 @@ No deviations needed.
   - On all 3 AR pages: `dir=rtl`, the logo on the right and the language switch on the left, the h1 text starting at the right edge, Plex Arabic in use, no horizontal overflow, and full-page screenshot baselines.
   - The 3-image AR flow: image 1 is right of image 2, and the PDF keeps the order, named `صور.pdf`.
   - The hreflang pairs and the language switch.
+
+## P6: SEO and quality pass (2026-11-26)
+
+### Choices
+- **Sitemap:** `@astrojs/sitemap` 3.7 with i18n. It outputs 17 URLs with `xhtml:link` alternates only on the 5 bilingual pages, and excludes both 404 pages. URLs have no trailing slash.
+- **robots.txt** is generated at build (`src/pages/robots.txt.ts`): allow all, `Disallow: /api/`, plus the sitemap URL. With `PUBLIC_NOINDEX=true` (staging) it's `Disallow: /` instead.
+- **Staging noindex** comes from one build var, `PUBLIC_NOINDEX=true`. It sets `<meta name="robots" content="noindex">` on every page, makes `robots.txt` `Disallow: /`, and adds `X-Robots-Tag: noindex` to every static response through `dist/_headers` (written by `scripts/postbuild.mjs`). The Worker's `NOINDEX` var adds the same header to `/api/*`.
+- **`_headers`** also sets `X-Content-Type-Options: nosniff` and `Referrer-Policy` site-wide, and a 1-year immutable cache for `/_astro/*` and `/fonts/*`. CSP and Permissions-Policy come in P7.
+- **OG images** (1200x630) are rendered with Playwright's Chromium from an HTML card (`scripts/og-image.mjs`, run by hand when the design changes): `og/default.png` (EN) and `og/default-ar.png` (AR), using the self-hosted fonts.
+- **Trailing slash redirects:** Workers Static Assets (`html_handling: drop-trailing-slash`) answers `/epub-to-pdf/` and `/epub-to-pdf.html` with a **307**, not a 301/308. Every page has a self-referencing canonical and the sitemap lists only clean URLs, so search engines settle on the right URL. Routing all HTML through the Worker just to send a 308 would cost a Worker invocation per page view, so we accept the 307.
+- **404s:** `/nope` serves the EN 404 and `/ar/nope` the AR 404 (`not_found_handling: 404-page` picks the nearest `404.html`), both with status 404 and noindex.
+- **SEO lint** now also checks that every indexable page (has a canonical, no noindex) is in the sitemap and nothing else is, that there are no trailing slashes in it, and that robots.txt disallows `/api/` and points to the sitemap.
+- **Lighthouse budgets** (`pnpm lighthouse`, mobile, against `pnpm dev`):
+
+  | Page | Performance | SEO | Accessibility | Initial JS |
+  |---|---|---|---|---|
+  | `/epub-to-pdf` | 100 | 100 | 100 | 14 KB |
+  | `/image-to-pdf` | 99 | 100 | 100 | 13 KB |
+  | `/ar/image-to-pdf` | 100 | 100 | 100 | 13 KB |
+
+  All within the budgets (performance >= 90, SEO 100, accessibility >= 95, JS <= 80 KB). pdf-lib and the HEIC decoder aren't requested on page load. Local numbers come from `wrangler dev`, so re-check on staging in P8.
+- **Tooling fix:** the first Lighthouse runs had no performance score (`tslib_1.__spreadArray is not a function`). An interrupted install had left `intl-messageformat` without its `tslib` 2.x link, so it fell back to a hoisted `tslib` 1.14. Relinking fixed it. `pnpm-workspace.yaml` also declares `tslib` for `@paulirish/trace_engine` (`packageExtensions`), which imports it without listing it.
+- **Bug fix (found by the human in the browser):** the first file of a second batch could fail with `INTERNAL` ("Something went wrong on our side") before uploading. Preact re-rendered the empty Turnstile container and wiped the widget. When the session later needed renewing, `turnstile.reset()` threw "Cannot find Widget", which surfaced as INTERNAL. Later files reused the session that had just been created, so only the first file failed. Fix: the container uses `dangerouslySetInnerHTML={{ __html: "" }}` so Preact never diffs its children; `SessionManager` renders the widget again if it's missing; and the background reset after a session can no longer throw. Verified in the browser by running a second batch with a clock pushed forward 31 minutes, forcing session renewal: all files converted.
+
+## Feature: cancel a conversion (requested by the human, 2026-11-26)
+
+- **UI:** files that are uploading, in line or converting show a **Cancel** button (`aria-label` "Cancel converting {name}"). Cancelling aborts the upload (`XMLHttpRequest.abort`) or the polling, marks the file "Cancelled", and the batch moves on to the next file. Waiting files can now be removed while a batch runs; the batch re-reads the list before each file.
+- **API:** `DELETE /api/jobs/:id`. The job UUID is the capability, as for GET. A queued or processing job becomes `failed` with `error_code = CANCELLED`, and its R2 input and output are deleted. Finished jobs are left unchanged. `CANCELLED` was added to the shared error codes (409, but only ever stored, never returned as an HTTP error).
+- **Consumer is cancel-safe:** `markProcessing`, `markDone`, `markFailed` and the busy requeue now only update jobs in `queued`/`processing`, so a cancelled job is never revived or overwritten. A job cancelled before it starts is skipped without contacting a container. One cancelled mid-conversion has its result thrown away (`job_discarded`), with the job status checked again before and after the R2 write.
+- **Limit:** a running container isn't interrupted. It finishes the current file (bounded by `CONVERT_TIMEOUT_S`) and the result is discarded. A container-side abort endpoint could be added later if wasted conversions show up in the stats.
+- **Tests:** 5 new Worker tests (cancel queued, skip in the consumer, cancel mid-conversion discards output, finished job unchanged, 404). In the browser: an EPUB cancelled mid-conversion, followed by 2 more files in the same batch that converted; the server logs show `job_cancelled` then `job_discarded`.
+- Also fixed: `isErrorCode` used `in`, which also matched inherited keys such as `toString`; it now uses `Object.hasOwn`.
+
+## Arabic font: Noto Naskh Arabic (human's choice, 2026-11-26)
+- Replaced IBM Plex Sans Arabic with **Noto Naskh Arabic** (OFL-1.1), the variable build from `@fontsource-variable/noto-naskh-arabic`: one Arabic-subset woff2 (`public/fonts/naskh-arabic.woff2`, 94 KB, weights 400 to 700), preloaded on AR pages. Weights above 700 (the extrabold h1) render at 700.
+- Updated `global.css`, the preload in `Base.astro`, the OG image script (the AR OG image was re-rendered), and the RTL test's font assertion. The AR screenshot baselines were refreshed.
+- Lighthouse after the change: `/ar/image-to-pdf` perf 100, SEO 100, a11y 100 (unchanged).
+
+## Arabic headings and buttons: Noto Kufi Arabic (human's choice, 2026-11-26)
+- **Noto Kufi Arabic** (OFL-1.1, variable 100 to 900, Arabic subset, `public/fonts/kufi-arabic.woff2`, 124 KB) is used for `h1` to `h4`, `button` and `a[download]` on AR pages (line height 1.5 on headings). Body text stays Noto Naskh Arabic. Both Arabic fonts are preloaded on AR pages.
+- The AR OG image title is rendered in Kufi. The RTL test also asserts the h1 uses Kufi, and the AR screenshot baselines were refreshed (before the button change).
+- Lighthouse after adding Kufi for headings: all 3 budget pages at perf 100, SEO 100, a11y 100. Buttons in Kufi: the human will validate it.

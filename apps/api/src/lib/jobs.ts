@@ -79,10 +79,14 @@ export async function insertJob(
 }
 
 export async function markProcessing(db: D1Database, id: string, now = Date.now()) {
-  await db
-    .prepare("UPDATE jobs SET status = 'processing', attempts = attempts + 1, updated_at = ? WHERE id = ?")
+  // Never revive a job that was cancelled (or finished) meanwhile. Returns false then.
+  const r = await db
+    .prepare(
+      "UPDATE jobs SET status = 'processing', attempts = attempts + 1, updated_at = ? WHERE id = ? AND status IN ('queued','processing')",
+    )
     .bind(now, id)
     .run();
+  return (r.meta.changes ?? 0) > 0;
 }
 
 export async function markDone(
@@ -91,12 +95,27 @@ export async function markDone(
   f: { outputBytes: number; durationMs: number; instance: number },
   now = Date.now(),
 ) {
-  await db
+  // Only an active job can finish: a job cancelled meanwhile stays cancelled. Returns false then.
+  const r = await db
     .prepare(
-      "UPDATE jobs SET status = 'done', output_bytes = ?, duration_ms = ?, instance = ?, input_key = NULL, updated_at = ? WHERE id = ?",
+      `UPDATE jobs SET status = 'done', output_bytes = ?, duration_ms = ?, instance = ?, input_key = NULL, updated_at = ?
+       WHERE id = ? AND status IN ('queued','processing')`,
     )
     .bind(f.outputBytes, f.durationMs, f.instance, now, id)
     .run();
+  return (r.meta.changes ?? 0) > 0;
+}
+
+/** Cancel a queued or processing job. Returns true when it was active (and is now cancelled). */
+export async function cancelJob(db: D1Database, id: string, now = Date.now()) {
+  const r = await db
+    .prepare(
+      `UPDATE jobs SET status = 'failed', error_code = 'CANCELLED', input_key = NULL, output_key = NULL,
+        download_name = NULL, updated_at = ? WHERE id = ? AND status IN ('queued','processing')`,
+    )
+    .bind(now, id)
+    .run();
+  return (r.meta.changes ?? 0) > 0;
 }
 
 export async function markFailed(
@@ -109,7 +128,7 @@ export async function markFailed(
   await db
     .prepare(
       `UPDATE jobs SET status = 'failed', error_code = ?, duration_ms = ?, instance = ?, input_key = NULL,
-        output_key = NULL, download_name = NULL, updated_at = ? WHERE id = ?`,
+        output_key = NULL, download_name = NULL, updated_at = ? WHERE id = ? AND status IN ('queued','processing')`,
     )
     .bind(code, f.durationMs ?? null, f.instance ?? null, now, id)
     .run();

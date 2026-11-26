@@ -12,10 +12,12 @@
     "cf-typegen": "wrangler types apps/api/worker-configuration.d.ts",
     "db:migrate:local": "wrangler d1 migrations apply pdfferry --local",
     "test:e2e": "playwright test",
-    "lint:seo": "pnpm build:web && node apps/web/scripts/seo-lint.mjs"
+    "lint:seo": "pnpm build:web && node apps/web/scripts/seo-lint.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "lighthouse": "^13.6.0",
     "pdf-lib": "^1.17.1",
     "typescript": "^7.0.2",
     "wrangler": "^4.168.0"

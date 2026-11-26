@@ -35,7 +35,8 @@ test.describe("Arabic RTL", () => {
       expect(Math.abs(range.boxRight - range.textRight)).toBeLessThan(2);
 
       // Arabic font is the one in use.
-      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain("IBM Plex Sans Arabic");
+      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain("Noto Naskh Arabic");
+      expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Noto Kufi Arabic");
 
       // No horizontal overflow (a common mirroring bug).
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

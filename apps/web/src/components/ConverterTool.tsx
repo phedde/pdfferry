@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { FORMAT_META, formatFromFilename, SERVER_FORMATS, type ServerFormat } from "@pdfferry/shared/formats";
 import { DEFAULT_OPTIONS, ENGINE_PAPERS, type FontSize, type PaperPreset } from "@pdfferry/shared/options";
-import { ApiError, pollJob, SessionManager, uploadFile } from "../lib/api";
+import { ApiError, cancelJob, pollJob, SessionManager, uploadFile } from "../lib/api";
 import type { Strings } from "../i18n";
 
 const MAX_FILES = 5;
 const COLD_START_MS = 8000;
 
-type ItemStatus = "waiting" | "uploading" | "queued" | "processing" | "done" | "error";
+type ItemStatus = "waiting" | "uploading" | "queued" | "processing" | "done" | "error" | "cancelled";
 interface Item {
   id: number;
   file: File;
@@ -54,6 +54,8 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
   const sessionRef = useRef<SessionManager | null>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
+  /** The file being converted right now: lets Cancel abort its upload or polling and cancel the job. */
+  const activeRef = useRef<{ id: number; ctl: AbortController; jobId?: string } | null>(null);
 
   const formats = format === "auto" ? [...SERVER_FORMATS] : [format];
   // Browsers match only the last extension, so ".fb2.zip" also needs ".zip".
@@ -67,7 +69,8 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
   function addFiles(files: FileList | File[]) {
     warmUp();
     const incoming = Array.from(files);
-    const room = MAX_FILES - itemsRef.current.filter((i) => i.status !== "done" && i.status !== "error").length;
+    const finished = (i: Item) => i.status === "done" || i.status === "error" || i.status === "cancelled";
+    const room = MAX_FILES - itemsRef.current.filter((i) => !finished(i)).length;
     const messages: string[] = [];
     const added: Item[] = [];
     for (const file of incoming) {
@@ -92,8 +95,8 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
       });
     }
     setNotice(messages.join(" "));
-    // Finished items are cleared when a new batch starts.
-    setItems((list) => [...list.filter((i) => i.status === "waiting"), ...added]);
+    // Finished items are cleared when files are added (unfinished ones stay, even mid-batch).
+    setItems((list) => [...list.filter((i) => !finished(i)), ...added]);
   }
 
   function optionsFor(f: ServerFormat) {
@@ -109,22 +112,32 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
 
   async function convertOne(item: Item) {
     const name = item.file.name;
+    const ctl = new AbortController();
+    const active = { id: item.id, ctl, jobId: undefined as string | undefined };
+    activeRef.current = active;
+    const upload = async () => {
+      const token = await session().get();
+      if (ctl.signal.aborted) throw new ApiError("CANCELLED");
+      return uploadFile(item.file, { format: item.format, ...optionsFor(item.format), locale }, token, (pct) => update(item.id, { pct }), ctl.signal);
+    };
     try {
       update(item.id, { status: "uploading", pct: 0 });
       setLive(`${name}: ${fmt(t.tool.status.uploading, { pct: 0 })}`);
       let jobId: string;
       try {
-        jobId = await uploadFile(item.file, { format: item.format, ...optionsFor(item.format), locale }, await session().get(), (pct) =>
-          update(item.id, { pct }),
-        );
+        jobId = await upload();
       } catch (e) {
         if (e instanceof ApiError && e.code === "SESSION_REQUIRED") {
           // Session expired between files: get a fresh one and retry once.
           session().invalidate();
-          jobId = await uploadFile(item.file, { format: item.format, ...optionsFor(item.format), locale }, await session().get(), (pct) =>
-            update(item.id, { pct }),
-          );
+          jobId = await upload();
         } else throw e;
+      }
+      active.jobId = jobId;
+      // Cancelled in the instant between upload and here: cancel the job just created.
+      if (ctl.signal.aborted) {
+        void cancelJob(jobId);
+        throw new ApiError("CANCELLED");
       }
       update(item.id, { status: "queued", pct: 100 });
       setLive(`${name}: ${t.tool.status.queued}`);
@@ -136,23 +149,41 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
           lastStatus = s.status;
           if (s.status === "processing") setLive(`${name}: ${t.tool.status.processing}`);
         }
-      });
+      }, ctl.signal);
       update(item.id, { status: "done", downloadUrl: done.downloadUrl, outputBytes: done.outputBytes });
       setLive(`${name}: ${t.tool.status.done}`);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "INTERNAL";
-      update(item.id, { status: "error", error: errorText(code) });
-      setLive(`${name}: ${errorText(code)}`);
+      if (code === "CANCELLED") {
+        update(item.id, { status: "cancelled" });
+        setLive(`${name}: ${t.tool.status.cancelled}`);
+      } else {
+        update(item.id, { status: "error", error: errorText(code) });
+        setLive(`${name}: ${errorText(code)}`);
+      }
+    } finally {
+      if (activeRef.current === active) activeRef.current = null;
     }
+  }
+
+  /** Stop the file being converted: abort its upload or polling and cancel the job on the server. */
+  function cancel(id: number) {
+    const a = activeRef.current;
+    if (!a || a.id !== id) return;
+    a.ctl.abort();
+    if (a.jobId) void cancelJob(a.jobId);
+    update(id, { status: "cancelled" });
   }
 
   async function start() {
     if (running) return;
     setRunning(true);
     setNotice("");
-    // Sequential: one job per file, one at a time.
-    for (const item of itemsRef.current.filter((i) => i.status === "waiting")) {
-      await convertOne(item);
+    // Sequential: one job per file, one at a time. Re-read the list each time, so files
+    // removed or added while the batch runs are respected.
+    for (let next = itemsRef.current.find((i) => i.status === "waiting"); next; next = itemsRef.current.find((i) => i.status === "waiting")) {
+      await convertOne(next);
+      await new Promise((r) => setTimeout(r, 0)); // let state settle before picking the next file
     }
     setRunning(false);
   }
@@ -237,7 +268,7 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
             <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
               {t.tool.paper}
               <select
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                class="self-start rounded-lg border border-slate-300 bg-white py-2 ps-3 pe-9 text-sm text-slate-900 hover:border-slate-400 focus:border-brand-600"
                 value={paper}
                 disabled={running}
                 onChange={(e) => setPaper(e.currentTarget.value as PaperPreset | "auto")}
@@ -252,7 +283,7 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
             <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
               {t.tool.font}
               <select
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                class="self-start rounded-lg border border-slate-300 bg-white py-2 ps-3 pe-9 text-sm text-slate-900 hover:border-slate-400 focus:border-brand-600"
                 value={font}
                 disabled={running}
                 onChange={(e) => setFont(e.currentTarget.value as FontSize)}
@@ -309,7 +340,17 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
                   {i.outputBytes ? <span class="font-normal opacity-90"> ({fmtSize(i.outputBytes)})</span> : null}
                 </a>
               )}
-              {i.status === "waiting" && !running && (
+              {(i.status === "uploading" || i.status === "queued" || i.status === "processing") && (
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-red-600 hover:text-red-700"
+                  aria-label={fmt(t.tool.cancelName, { name: i.file.name })}
+                  onClick={() => cancel(i.id)}
+                >
+                  {t.tool.cancel}
+                </button>
+              )}
+              {i.status === "waiting" && (
                 <button
                   type="button"
                   class="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
@@ -338,7 +379,9 @@ export default function ConverterTool({ format, locale, t, siteKey, maxMb }: Con
         {anyDone && <p class="text-sm text-slate-600">{t.tool.retention}</p>}
       </div>
 
-      <div ref={turnstileRef} class="mt-3" />
+      {/* Turnstile owns this element's children. dangerouslySetInnerHTML makes Preact skip diffing
+          them, so a re-render never wipes the widget. */}
+      <div ref={turnstileRef} class="mt-3" dangerouslySetInnerHTML={{ __html: "" }} />
       <p class="sr-only" aria-live="polite">
         {live}
       </p>

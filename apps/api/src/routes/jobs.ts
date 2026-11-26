@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { asciiFallbackName, magicMatches, parseJobQuery, toDownloadName } from "@pdfferry/shared";
 import { apiError } from "../lib/errors";
 import { clientIp, ipHash } from "../lib/iphash";
-import { countRecentJobs, getJob, inputKey, insertJob, isJobId } from "../lib/jobs";
+import { cancelJob, countRecentJobs, getJob, inputKey, insertJob, isJobId, outputKey } from "../lib/jobs";
 import { log } from "../lib/log";
 import { verifySession } from "../lib/session";
 import { peekBody } from "../lib/upload";
@@ -79,6 +79,23 @@ jobs.get("/:id", async (c) => {
       ? { outputBytes: job.output_bytes, downloadUrl: `/api/jobs/${id}/download` }
       : {}),
   });
+});
+
+// DELETE /api/jobs/:id: cancel. The UUID is the capability, like GET.
+// A queued job never runs. A processing job's container keeps going until it finishes,
+// but its result is thrown away (markDone only updates active jobs).
+jobs.delete("/:id", async (c) => {
+  const id = c.req.param("id");
+  if (!isJobId(id)) return apiError(c, "NOT_FOUND");
+  const job = await getJob(c.env.DB, id);
+  if (!job) return apiError(c, "NOT_FOUND");
+  if (await cancelJob(c.env.DB, id)) {
+    await c.env.FILES.delete([inputKey(id), outputKey(id)]);
+    log({ evt: "job_cancelled", jobId: id, format: job.source_format, wasStatus: job.status });
+    return c.json({ status: "failed", errorCode: "CANCELLED" });
+  }
+  // Already finished: report what it is.
+  return c.json({ status: job.status, ...(job.error_code ? { errorCode: job.error_code } : {}) });
 });
 
 // GET /api/jobs/:id/download

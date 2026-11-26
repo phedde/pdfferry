@@ -14,7 +14,9 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, locale = "en", jsonLd = [], ogType = "website", noindex = false } = Astro.props;
+const { title, description, locale = "en", jsonLd = [], ogType = "website", noindex: pageNoindex = false } = Astro.props;
+// Staging builds are noindex everywhere (plus X-Robots-Tag and robots.txt Disallow).
+const noindex = pageNoindex || import.meta.env.PUBLIC_NOINDEX === "true";
 const t = strings(locale);
 const dir = locale === "ar" ? "rtl" : "ltr";
 const site = Astro.site!;
@@ -30,7 +32,7 @@ const alternates = bilingual
       { hreflang: "x-default", href: new URL(localePath("en", slug), site).href },
     ]
   : [];
-const ogImage = new URL("/og/default.png", site).href;
+const ogImage = new URL(locale === "ar" ? "/og/default-ar.png" : "/og/default.png", site).href;
 const analyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 <!doctype html>
@@ -45,7 +47,8 @@ const analyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {locale === "en" && <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />}
-    {locale === "ar" && <link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin />}
+    {locale === "ar" && <link rel="preload" href="/fonts/naskh-arabic.woff2" as="font" type="font/woff2" crossorigin />}
+    {locale === "ar" && <link rel="preload" href="/fonts/kufi-arabic.woff2" as="font" type="font/woff2" crossorigin />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t.site.name} />
     <meta property="og:title" content={title} />

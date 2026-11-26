@@ -1,3 +1,10 @@
 packages:
   - packages/*
   - apps/*
+
+# @paulirish/trace_engine (used by lighthouse) imports tslib without declaring it,
+# and would otherwise resolve to an old tslib 1.x that lacks __spreadArray.
+packageExtensions:
+  "@paulirish/trace_engine":
+    dependencies:
+      tslib: "^2.8.1"
