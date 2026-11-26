@@ -47,6 +47,6 @@
       "a": "Your CBZ file is deleted as soon as it's converted, and the PDF is deleted automatically within 1 hour. We never look at the contents."
     }
   ],
-  "related": ["cbr-to-pdf", "djvu-to-pdf", "epub-to-pdf"],
+  "related": ["cbr-to-pdf", "djvu-to-pdf", "image-to-pdf"],
   "needsNativeReview": false
 }

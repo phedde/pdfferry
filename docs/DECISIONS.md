@@ -108,3 +108,23 @@ No deviations needed.
 ### Quality gates
 - `apps/web/scripts/seo-lint.mjs` (run with `pnpm lint:seo`) checks the built HTML: one h1, lang, canonical, title <= 60 (EN), description <= 160, no duplicates, no em dashes, and the 3 JSON-LD types on tool pages. It also checks the content JSON: 3 steps, 2 to 3 sections, 5 FAQs including a DRM one, 3 related tools, 500 to 800 words, the keyword in title, H1, intro and an H2, and `needsNativeReview` on Arabic. It passes on all 12 pages.
 - Playwright EN flows (`pnpm test:e2e`): EPUB upload to PDF download, DRM error message, wrong file type, keyboard-only flow, and unique titles with canonicals.
+
+## P4: Image to PDF, browser only (2026-11-26)
+
+### Choices
+- **pdf-lib 1.17.1** (MIT) builds the PDF. It sits in its own chunk (`imagepdf`, 422 KB unminified) that loads on the first "Create PDF".
+- **HEIC decoder: `heic-to` 1.6.7** (LGPL-3.0, wraps libheif), imported from **`heic-to/csp`**, the build that doesn't use `eval`, so it will work under a strict CSP in P7. It's a separate 3.2 MB chunk loaded only when a HEIC/HEIF file is added, which satisfies the plan's "separate lazily loaded module" condition for LGPL. HEIC is decoded to JPEG at 0.92 when added, so the thumbnail shows right away.
+- **Embedding:** JPEG is embedded as-is (lossless) and PNG via `embedPng` (keeps alpha). WEBP goes through a canvas to JPEG 0.92 on white; HEIC goes through heic-to to JPEG 0.92.
+- **EXIF orientation:** phone JPEGs store portrait photos as landscape pixels plus a tag. Orientations 3, 6 and 8 are handled **losslessly**: the original JPEG is embedded and the image rotated on the page. Mirrored orientations (2, 4, 5, 7, rare) are re-encoded through a canvas with `imageOrientation: "from-image"`.
+- **Sizes:** "Same as the image" makes each page image px × 0.75 pt (96 dpi) plus margins. A4/Letter fit the image inside the margins, centered. Automatic orientation picks landscape for wide images. Margins: none 0, small 18 pt, normal 36 pt.
+- **Limits:** 100 images, 300 MB total (plan 8.4), checked as files are added.
+- **Reorder:** native drag and drop between thumbnails, plus "Move earlier/later" and "Rotate" buttons with numbered aria-labels, and an aria-live message after each move. The arrow icons flip in RTL (`rtl:rotate-180`) for P5.
+- **No upload path exists** in this component. The page doesn't load Turnstile or call the API.
+
+### Tests
+- `e2e/image-to-pdf.en.spec.ts` (about 3 s, no container needed):
+  - **3 JPG + 1 PNG + 1 HEIC give 5 pages in order.** Each fixture has a different width, so the page sizes prove the order.
+  - **The EXIF-rotated JPEG comes out upright.**
+  - **No request is anything but a same-origin GET with no body.**
+  - Keyboard reorder plus rotate, and A4 with margins.
+- Fixtures in `e2e/fixtures/images/` were generated with Pillow and pillow-heif in a throwaway venv (not a project dependency).

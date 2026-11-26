@@ -1,0 +1,52 @@
+{
+  "slug": "image-to-pdf",
+  "locale": "en",
+  "format": "image",
+  "title": "Image to PDF: JPG, PNG and HEIC to PDF, Free | PDF Ferry",
+  "metaDescription": "Turn JPG, PNG, WEBP and iPhone HEIC photos into one PDF, free. Works in your browser, so your images are never uploaded.",
+  "h1": "Image to PDF Converter",
+  "intro": "Convert images to PDF in seconds. Image to PDF here runs entirely in your browser, so your photos never leave your device.",
+  "steps": [
+    "Add your JPG, PNG, WEBP or HEIC images",
+    "Put them in order and rotate any that are sideways",
+    "Create and download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "Image to PDF, without uploading anything",
+      "body": "Most online converters send your pictures to a server. This one doesn't. When you add images, your browser reads them, builds the PDF and saves it to your device. Nothing is uploaded, so it works for private documents like ID scans, receipts, contracts or medical letters, and it keeps working even on a slow connection.\n\nBecause the work happens on your device, very large batches depend on your computer or phone. You can add up to 100 images and 300 MB in total at once. On older phones, smaller batches are faster."
+    },
+    {
+      "h2": "Supported formats, including HEIC to PDF",
+      "body": "You can mix these formats in one PDF:\n\n- JPG and JPEG, from cameras, scanners and most phones\n- PNG, common for screenshots and graphics\n- WEBP, used by many websites\n- HEIC and HEIF, the default photo format on iPhones and iPads\n\nJPG images go into the PDF exactly as they are, so there's no quality loss. PNG images are also kept without loss. WEBP and HEIC images are converted to high quality JPG first, because PDF doesn't support those formats directly.\n\nHEIC to PDF is handy when you share photos from an iPhone with people on Windows or Android, who often can't open HEIC files. Photos taken in portrait mode are turned the right way up automatically."
+    },
+    {
+      "h2": "Page size, orientation and margins",
+      "body": "Choose how each image sits on its page:\n\n- Same as the image: every page matches its picture exactly, with no white borders. Best for photos and screen reading.\n- A4 or US Letter: each image is scaled to fit a standard page, ready to print or attach to a form.\n\nWith A4 or Letter, Automatic orientation picks landscape pages for wide images and portrait pages for tall ones, or you can force one for every page. Add a small or normal margin if you plan to print, so nothing gets cut off at the edges.\n\nTo change the order, drag the thumbnails or use the arrow buttons. The rotate button turns an image a quarter turn at a time."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Are my images uploaded to a server?",
+      "a": "No. The PDF is created in your browser, on your own device. Your images are never sent to PDF Ferry or anyone else."
+    },
+    {
+      "q": "Can I convert iPhone HEIC photos to PDF?",
+      "a": "Yes. Add HEIC or HEIF photos like any other image. They're converted to JPG inside your browser and added to the PDF in the right orientation."
+    },
+    {
+      "q": "Is there a limit on the number of images?",
+      "a": "You can add up to 100 images and 300 MB in total to one PDF. For more, create several PDFs."
+    },
+    {
+      "q": "Will my images lose quality?",
+      "a": "JPG and PNG images are added without any quality loss. WEBP and HEIC images are saved as high quality JPG, which looks the same to the eye in almost all cases."
+    },
+    {
+      "q": "Can you convert DRM-protected files?",
+      "a": "This tool only works with regular image files. We don't convert copy-protected files and we don't remove DRM on any of our tools."
+    }
+  ],
+  "related": ["epub-to-pdf", "cbz-to-pdf", "djvu-to-pdf"],
+  "needsNativeReview": false
+}

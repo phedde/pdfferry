@@ -9,7 +9,7 @@ export interface ToolLink {
   format?: ServerFormat;
 }
 
-/** EN converter pages, in nav order. Image to PDF is added in P4. */
+/** EN converter pages, in nav order. */
 export const EN_TOOLS: ToolLink[] = [
   { slug: "epub-to-pdf", label: "EPUB to PDF", format: "epub", blurb: "Apple Books, Kobo and most library ebooks." },
   { slug: "mobi-to-pdf", label: "MOBI to PDF", format: "mobi", blurb: "Older Kindle and Mobipocket ebooks." },
@@ -18,6 +18,7 @@ export const EN_TOOLS: ToolLink[] = [
   { slug: "cbz-to-pdf", label: "CBZ to PDF", format: "cbz", blurb: "ZIP comic archives, at full image quality." },
   { slug: "cbr-to-pdf", label: "CBR to PDF", format: "cbr", blurb: "RAR comic archives, pages kept in order." },
   { slug: "djvu-to-pdf", label: "DjVu to PDF", format: "djvu", blurb: "Scanned books and documents." },
+  { slug: "image-to-pdf", label: "Image to PDF", blurb: "JPG, PNG and HEIC photos, made in your browser." },
 ];
 
 export const toolBySlug = (slug: string) => EN_TOOLS.find((t) => t.slug === slug);

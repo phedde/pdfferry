@@ -1,0 +1,12 @@
+---
+import ConverterPage from "../components/ConverterPage.astro";
+import ImageToPdfTool from "../components/ImageToPdfTool";
+import { converter } from "../content/schema";
+import { strings } from "../i18n";
+
+const content = converter("en", "image-to-pdf")!;
+const t = strings("en");
+---
+<ConverterPage content={content}>
+  <ImageToPdfTool slot="tool" client:load locale="en" t={t.imageTool} />
+</ConverterPage>

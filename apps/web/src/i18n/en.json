@@ -76,5 +76,39 @@
     "tools": "Converters",
     "company": "PDF Ferry",
     "note": "PDF Ferry does not remove copy protection (DRM) and does not keep your files."
+  },
+  "imageTool": {
+    "dropTitle": "Drop your images here",
+    "orChoose": "or",
+    "chooseImages": "Choose images",
+    "limits": "JPG, PNG, WEBP or HEIC. Up to 100 images, 300 MB in total.",
+    "localNote": "Your images never leave your device. The PDF is made right here in your browser.",
+    "pageSize": "Page size",
+    "pageSizeOptions": { "fit": "Same as the image", "a4": "A4", "letter": "US Letter" },
+    "orientation": "Orientation",
+    "orientationOptions": { "auto": "Automatic", "portrait": "Portrait", "landscape": "Landscape" },
+    "margin": "Margin",
+    "marginOptions": { "none": "None", "small": "Small", "normal": "Normal" },
+    "create": "Create PDF",
+    "creating": "Creating PDF... {done} of {total}",
+    "download": "Download PDF",
+    "fileName": "images.pdf",
+    "done": "Your PDF is ready: {pages} pages, {size}.",
+    "clear": "Remove all",
+    "moveUp": "Move image {n} earlier",
+    "moveDown": "Move image {n} later",
+    "rotate": "Rotate image {n}",
+    "remove": "Remove image {n}",
+    "moved": "Image moved to position {n}.",
+    "decoding": "Reading HEIC photo...",
+    "imageLabel": "Image {n}: {name}",
+    "dragHint": "Drag images to change their order, or use the arrow buttons.",
+    "errors": {
+      "type": "{name} isn't a JPG, PNG, WEBP or HEIC image.",
+      "tooMany": "You can add up to 100 images. Only the first 100 were added.",
+      "tooBig": "Images can add up to 300 MB in total. Some images weren't added.",
+      "decode": "We couldn't read {name}. It may be damaged.",
+      "build": "Something went wrong while creating the PDF. Try with fewer or smaller images."
+    }
   }
 }

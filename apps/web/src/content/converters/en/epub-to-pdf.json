@@ -47,6 +47,6 @@
       "a": "Most books take between a few seconds and half a minute. Very long books with many images can take longer. The first conversion after a quiet period can also take a few extra seconds while the converter starts."
     }
   ],
-  "related": ["mobi-to-pdf", "azw3-to-pdf", "fb2-to-pdf"],
+  "related": ["mobi-to-pdf", "azw3-to-pdf", "image-to-pdf"],
   "needsNativeReview": false
 }
