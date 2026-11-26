@@ -6,7 +6,7 @@
   "scripts": {
     "build": "pnpm -r run build",
     "build:web": "pnpm --filter @pdfferry/web build",
-    "dev": "pnpm build:web && wrangler dev",
+    "dev": "pnpm build:web && wrangler dev --port 8787",
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
     "cf-typegen": "wrangler types apps/api/worker-configuration.d.ts",

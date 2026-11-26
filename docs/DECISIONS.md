@@ -70,3 +70,24 @@ No deviations needed.
 
 ### Testing approach
 - At the human's request, slow suites (container integration, sizing) are no longer run after each task. Changes are verified in the browser preview, and the slow suites run only on request or at a phase gate.
+
+## P2: Worker API, queue consumer, cron (2026-11-26)
+
+### Choices
+- **Magic-byte check in the Worker (not deferred to the container).** `lib/upload.ts` reads the first 4 KB, checks them with `magicMatches` (shared), then replays them plus the rest of the body into a `FixedLengthStream` so R2 still gets a known length. EPUB/CBZ only check for a ZIP signature here; the container does the full check.
+- **Missing or invalid `Content-Length` returns `400 INVALID_OPTIONS`.** Browsers always send it with XHR.
+- **Daily cap** counts rows for the current IP hash in the last 24 h. The hash rotates at UTC midnight, so in practice the cap is per UTC day.
+- **All instances busy:** the consumer sends a NEW delayed message (10 s) and acks the old one, instead of `message.retry()`. Busy retries would otherwise use up `max_retries` (3) and push healthy jobs into the DLQ. The attempt counter is also undone.
+- **Unknown failures** (500, container unreachable, missing `Content-Length`) retry after 15 s, up to 3 attempts, then fail with `INTERNAL`. Known codes (DRM, corrupt, timeout, too large) fail right away.
+- **Container env:** the `Converter` constructor passes `CONVERT_TIMEOUT_S` and `MAX_INPUT_MB = MAX_UPLOAD_MB + 1` to the container.
+- **Cron stale rule:** queued, processing and failed jobs older than 2 h are all set to `expired` (keeping or setting `error_code`), and their R2 objects are deleted.
+- **Shared package subpath exports** (`@pdfferry/shared/formats`, `/options`, `/errors`) so browser code doesn't pull in zod.
+
+### Test tooling
+- Worker tests use `@cloudflare/vitest-pool-workers` 0.23, which requires **vitest 4** (shared still uses vitest 5).
+- The pool's bundled workerd only supports compatibility dates up to **2026-08-22**, so `vitest.config.ts` overrides the date to that for tests only. `wrangler.jsonc` keeps 2026-11-01, which wrangler 4.168's own workerd supports.
+- 25 Worker tests pass: session HMAC, Turnstile, 401/400/413/415/429 (rate limit and daily cap), upload to R2 and queue, status and download headers, consumer success, the **routing gate (10 sequential jobs all on conv-0; 3 concurrent on conv-0, conv-1, conv-2)**, requeue when busy, final vs retryable failures, and cron expiry with a fast-forwarded clock.
+
+### Local end-to-end (browser, `pnpm dev` with containers)
+- A sample EPUB went through the temporary home-page form (Turnstile test key) → session → upload → queue → container `conv-0` → R2 → download. 124 KB PDF, about 21 s under amd64 emulation. Download headers: `application/pdf`, `attachment; filename="My Test Book.pdf"; filename*=UTF-8''...`, `X-Robots-Tag: noindex`.
+- The DRM sample showed `DRM_PROTECTED` in the form.
