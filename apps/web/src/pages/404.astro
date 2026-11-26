@@ -1,9 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
+import { EN_TOOLS } from "../data/tools";
 ---
-<Base title="Page not found | PDF Ferry" description="This page does not exist.">
-  <main class="mx-auto max-w-3xl px-4 py-16">
-    <h1 class="text-3xl font-bold">Page not found</h1>
-    <p class="mt-4"><a class="underline" href="/">Go to the home page</a></p>
-  </main>
+<Base title="Page not found | PDF Ferry" description="This page doesn't exist. Try one of our free PDF converters." noindex>
+  <div class="mx-auto max-w-3xl px-4 py-16">
+    <h1 class="text-3xl font-extrabold text-slate-900">Page not found</h1>
+    <p class="mt-4 text-slate-600">This page doesn't exist or has moved. Here are our converters:</p>
+    <ul class="mt-6 flex flex-wrap gap-3">
+      {EN_TOOLS.map((tool) => <li><a class="inline-block rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:border-brand-600" href={`/${tool.slug}`}>{tool.label}</a></li>)}
+    </ul>
+    <p class="mt-8"><a class="font-medium text-brand-700 underline" href="/">Go to the home page</a></p>
+  </div>
 </Base>

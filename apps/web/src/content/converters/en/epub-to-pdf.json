@@ -1,0 +1,52 @@
+{
+  "slug": "epub-to-pdf",
+  "locale": "en",
+  "format": "epub",
+  "title": "EPUB to PDF Converter: Free, Fast, Private | PDF Ferry",
+  "metaDescription": "Convert EPUB ebooks to PDF online for free. Choose A4, Letter or e-reader page size. Files are deleted within 1 hour.",
+  "h1": "EPUB to PDF Converter",
+  "intro": "Convert EPUB to PDF online, free. Pick a page size and text size, and get a PDF that looks the same on every device and printer.",
+  "steps": [
+    "Upload your EPUB file",
+    "Pick a page size and text size",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is an EPUB file?",
+      "body": "EPUB is the most common ebook format. Apple Books, Kobo, Google Play Books and most library apps use it, and it's an open standard, so almost any reading app can open it.\n\nAn EPUB is really a small website packed into a ZIP file. It holds the book's text as web pages, plus its images, fonts and a table of contents. That's why EPUB text reflows: the reading app lays out the words to fit your screen and your chosen font size, so there are no fixed pages.\n\nReflowing is great on a phone, but it's a problem when you want fixed pages. Page numbers change from one device to the next, and printing an EPUB usually isn't possible at all."
+    },
+    {
+      "h2": "Why convert EPUB to PDF?",
+      "body": "A PDF has fixed pages. It looks the same on every screen and prints exactly as you see it. Converting EPUB to PDF is useful when you want to:\n\n- Print a book, a chapter or a few pages\n- Read on a device or app that doesn't open EPUB files\n- Share a document that keeps its layout for everyone\n- Quote or cite page numbers that won't change\n- Add notes and highlights in a PDF editor\n\nOur EPUB to PDF converter uses calibre, a mature open source ebook engine. It keeps the book's text, images, headings and fonts, and the chapters from the book's table of contents usually show up as bookmarks in the PDF."
+    },
+    {
+      "h2": "Tips for the best EPUB to PDF result",
+      "body": "Pick the page size based on how you'll read the PDF:\n\n- A4 or US Letter for printing, with comfortable margins and page numbers\n- A5 for a book-like page that's easy to read on a tablet\n- 6 inch or 7 inch e-reader for Kindle, Kobo and other e-ink screens, with small margins so the text fills the screen\n\nText size changes how many words fit on each page. Medium suits most books. Choose Large for e-reader sizes or if you find small print tiring, and Small if you want fewer pages to print.\n\nIf a converted book looks wrong, try another page size first. Very complex layouts, such as cookbooks or textbooks with many tables, sometimes convert better at A4."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is this EPUB to PDF converter free?",
+      "a": "Yes. Converting EPUB to PDF is free, with no account and no watermark. You can convert up to 5 files at a time, each up to 95 MB."
+    },
+    {
+      "q": "Are my files private?",
+      "a": "Your EPUB is only used to make your PDF. Both the file you upload and the PDF are deleted automatically within 1 hour, and we never look at what's inside them."
+    },
+    {
+      "q": "Can you convert DRM-protected books?",
+      "a": "No. If an EPUB is copy-protected with DRM, for example a book bought from some online stores or borrowed from a library app, we can't convert it and we'll tell you so. We don't remove DRM."
+    },
+    {
+      "q": "Will the PDF keep the images and formatting?",
+      "a": "Yes. Text styles, headings, images and embedded fonts carry over. Because PDF pages are fixed, the layout is recreated for the page size you choose, so line breaks won't match your e-reader exactly."
+    },
+    {
+      "q": "How long does the conversion take?",
+      "a": "Most books take between a few seconds and half a minute. Very long books with many images can take longer. The first conversion after a quiet period can also take a few extra seconds while the converter starts."
+    }
+  ],
+  "related": ["mobi-to-pdf", "azw3-to-pdf", "fb2-to-pdf"],
+  "needsNativeReview": false
+}

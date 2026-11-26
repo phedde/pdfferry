@@ -1,0 +1,29 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import ContactEmail from "../components/ContactEmail.astro";
+---
+<LegalPage
+  title="About PDF Ferry"
+  description="PDF Ferry is a free, private converter for ebooks, comics and DjVu documents. Learn how it works and what it uses."
+  h1="About PDF Ferry"
+  updated=""
+>
+  <p>PDF Ferry is a free tool that converts ebooks, comics and scanned documents to PDF. It's built to be fast, simple and private: no account, no watermark, and your files are deleted within 1 hour.</p>
+
+  <h2>How it works</h2>
+  <p>When you convert a file, it's sent over an encrypted connection to a converter running on Cloudflare's network. The converter makes your PDF and the file you uploaded is deleted straight away. You then have up to 1 hour to download the PDF before it's deleted too.</p>
+
+  <h2>The tools behind it</h2>
+  <ul>
+    <li><strong>calibre</strong> converts EPUB, MOBI, AZW3 and FB2 ebooks.</li>
+    <li><strong>img2pdf</strong> builds comic PDFs without recompressing your images.</li>
+    <li><strong>DjVuLibre</strong> converts DjVu documents.</li>
+  </ul>
+  <p>These are open source projects, and we use them unmodified. Thanks to everyone who builds and maintains them.</p>
+
+  <h2>What we won't do</h2>
+  <p>We don't remove copy protection (DRM), we don't keep your files, and we don't sell data.</p>
+
+  <h2>Contact</h2>
+  <p>Ideas, bugs or questions? Reach us at <ContactEmail />.</p>
+</LegalPage>

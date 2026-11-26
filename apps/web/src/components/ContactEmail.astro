@@ -1,0 +1,8 @@
+---
+// Contact address comes from PUBLIC_CONTACT_EMAIL. Until the domain and mailbox exist,
+// it renders a neutral placeholder instead of an address that doesn't work (launch checklist).
+const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
+interface Props { fallback?: string }
+const { fallback = "our contact address (coming soon)" } = Astro.props;
+---
+{email ? <a href={`mailto:${email}`}>{email}</a> : <span>{fallback}</span>}

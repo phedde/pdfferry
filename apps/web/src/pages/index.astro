@@ -1,138 +1,64 @@
 ---
 import Base from "../layouts/Base.astro";
-// Turnstile test key "1x00000000000000000000AA" always passes; it's the local-dev fallback only.
-// Production builds must set PUBLIC_TURNSTILE_SITE_KEY (checked in P7).
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+import ConverterTool from "../components/ConverterTool";
+import AdSlot from "../components/AdSlot.astro";
+import { strings } from "../i18n";
+import { EN_TOOLS } from "../data/tools";
+import { TURNSTILE_SITE_KEY, MAX_UPLOAD_MB } from "../lib/config";
+
+const t = strings("en");
+const site = Astro.site!;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: t.site.name,
+    url: new URL("/", site).href,
+    inLanguage: "en",
+  },
+];
 ---
-<Base title="PDF Ferry: Convert Ebooks and Images to PDF" description="Free, fast and private ebook, comic and image to PDF converter. Files are deleted within 1 hour.">
-  <main class="mx-auto max-w-3xl px-4 py-16">
-    <h1 class="text-4xl font-bold">PDF Ferry</h1>
-    <p class="mt-4 text-lg text-slate-600">Convert EPUB, MOBI, AZW3, FB2, CBZ, CBR and DjVu files to PDF.</p>
-
-    <!-- P2 temporary uploader for local testing. Replaced by ConverterTool in P3. -->
-    <section class="mt-10 rounded-lg border border-slate-200 p-6" data-dev-uploader data-sitekey={siteKey}>
-      <h2 class="text-lg font-semibold">Test upload</h2>
-      <div class="mt-4 flex flex-wrap items-center gap-3">
-        <input type="file" id="file" accept=".epub,.mobi,.prc,.azw3,.fb2,.zip,.cbz,.cbr,.djvu,.djv" class="text-sm" />
-        <select id="paper" class="rounded border border-slate-300 px-2 py-1 text-sm">
-          <option value="">Default page size</option>
-          <option value="a4">A4</option>
-          <option value="letter">Letter</option>
-          <option value="a5">A5</option>
-          <option value="ereader6">E-reader 6"</option>
-          <option value="ereader7">E-reader 7"</option>
-          <option value="fit">Fit (comics)</option>
-        </select>
-        <button id="go" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" disabled>Convert</button>
+<Base
+  title="PDF Ferry: Free Ebook, Comic and DjVu to PDF Converter"
+  description="Convert EPUB, MOBI, AZW3, FB2, CBZ, CBR and DjVu files to PDF online for free. No sign-up, no watermark. Files are deleted within 1 hour."
+  jsonLd={jsonLd}
+>
+  <div class="bg-gradient-to-b from-brand-50 to-white">
+    <div class="mx-auto max-w-3xl px-4 pt-10 pb-8 sm:pt-14">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Convert ebooks and comics to PDF</h1>
+      <p class="mt-3 text-lg text-slate-600">
+        Drop an EPUB, MOBI, AZW3, FB2, CBZ, CBR or DjVu file and get a PDF back in seconds. Free, with no sign-up and no watermark.
+      </p>
+      <div class="mt-6">
+        <ConverterTool client:load format="auto" locale="en" t={{ tool: t.tool, errors: t.errors }} siteKey={TURNSTILE_SITE_KEY} maxMb={MAX_UPLOAD_MB} />
       </div>
-      <div id="turnstile" class="mt-4"></div>
-      <p id="status" class="mt-4 text-sm text-slate-700" aria-live="polite"></p>
-      <a id="download" class="mt-2 hidden font-medium text-blue-700 underline">Download PDF</a>
+      <p class="mt-3 text-sm text-slate-500">{t.tool.privacyNote}</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-5xl px-4">
+    <AdSlot id="home-below-tool" />
+    <h2 class="mt-12 text-2xl font-bold text-slate-900">Pick a converter</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {EN_TOOLS.map((tool) => (
+        <li>
+          <a href={`/${tool.slug}`} class="block h-full rounded-xl border border-slate-200 p-5 hover:border-brand-600 hover:shadow-sm">
+            <span class="text-lg font-semibold text-slate-900">{tool.label}</span>
+            <span class="mt-1 block text-sm text-slate-600">{tool.blurb}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <section class="prose-ferry mx-auto mt-12 max-w-3xl">
+      <h2>Why PDF Ferry?</h2>
+      <ul>
+        <li>Free to use, with no account and no watermark on your PDFs.</li>
+        <li>Private: your files are only used to make your PDF, and are deleted automatically within 1 hour.</li>
+        <li>Made for books: choose A4, US Letter, A5 or e-reader page sizes, and the text size that suits you.</li>
+        <li>Comics keep their original image quality, with pages in the right order.</li>
+        <li>Honest about limits: we don't remove copy protection (DRM), and we tell you clearly when a file can't be converted.</li>
+      </ul>
     </section>
-  </main>
-
-  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script>
-    // Import the subpath, not the package root: the root re-exports zod schemas the browser doesn't need.
-    import { formatFromFilename } from "@pdfferry/shared/formats";
-
-    const root = document.querySelector<HTMLElement>("[data-dev-uploader]")!;
-    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-    const fileInput = $<HTMLInputElement>("file");
-    const paper = $<HTMLSelectElement>("paper");
-    const go = $<HTMLButtonElement>("go");
-    const status = $<HTMLParagraphElement>("status");
-    const download = $<HTMLAnchorElement>("download");
-
-    let session: { token: string; expiresAt: number } | null = null;
-    let turnstileToken: string | null = null;
-
-    const setStatus = (s: string) => (status.textContent = s);
-
-    function renderTurnstile() {
-      const ts = (window as any).turnstile;
-      if (typeof ts?.render !== "function") return void setTimeout(renderTurnstile, 200);
-      ts.render("#turnstile", {
-        sitekey: root.dataset.sitekey,
-        callback: (t: string) => {
-          turnstileToken = t;
-          go.disabled = !fileInput.files?.length;
-        },
-      });
-    }
-    renderTurnstile();
-
-    fileInput.addEventListener("change", () => (go.disabled = !fileInput.files?.length || !turnstileToken));
-
-    async function getSession() {
-      if (session && session.expiresAt > Date.now() + 30_000) return session.token;
-      const res = await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ turnstileToken }),
-      });
-      if (!res.ok) throw new Error((await res.json()).code);
-      const j = await res.json();
-      session = { token: j.session, expiresAt: j.expiresAt };
-      (window as any).turnstile?.reset("#turnstile");
-      return session.token;
-    }
-
-    function upload(file: File, format: string, token: string): Promise<string> {
-      return new Promise((resolve, reject) => {
-        const qs = new URLSearchParams({ format, locale: "en" });
-        if (paper.value) qs.set("paper", paper.value);
-        const xhr = new XMLHttpRequest();
-        xhr.open("POST", `/api/jobs?${qs}`);
-        xhr.setRequestHeader("Content-Type", "application/octet-stream");
-        xhr.setRequestHeader("X-Session", token);
-        xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name));
-        xhr.upload.onprogress = (e) => e.lengthComputable && setStatus(`Uploading ${Math.round((e.loaded / e.total) * 100)}%`);
-        xhr.onload = () => {
-          const j = JSON.parse(xhr.responseText || "{}");
-          xhr.status === 202 ? resolve(j.jobId) : reject(new Error(j.code || `HTTP ${xhr.status}`));
-        };
-        xhr.onerror = () => reject(new Error("NETWORK"));
-        xhr.send(file);
-      });
-    }
-
-    async function poll(jobId: string) {
-      const started = Date.now();
-      let delay = 1500;
-      while (Date.now() - started < 5 * 60_000) {
-        const j = await (await fetch(`/api/jobs/${jobId}`)).json();
-        if (j.status === "done") return j;
-        if (j.status === "failed" || j.status === "expired") throw new Error(j.errorCode || j.status);
-        const waited = Math.round((Date.now() - started) / 1000);
-        setStatus(j.status === "queued" && waited >= 8 ? "Starting the converter, this can take a few seconds." : `${j.status}... (${waited}s)`);
-        await new Promise((r) => setTimeout(r, delay));
-        delay = Math.min(4000, delay + 500);
-      }
-      throw new Error("TIMEOUT");
-    }
-
-    go.addEventListener("click", async () => {
-      const file = fileInput.files?.[0];
-      if (!file) return;
-      const format = formatFromFilename(file.name);
-      download.classList.add("hidden");
-      if (!format) return setStatus("That file type isn't supported.");
-      go.disabled = true;
-      try {
-        setStatus("Checking session...");
-        const token = await getSession();
-        const jobId = await upload(file, format, token);
-        setStatus("Queued");
-        const j = await poll(jobId);
-        download.href = j.downloadUrl;
-        download.classList.remove("hidden");
-        setStatus(`Done: ${(j.outputBytes / 1024).toFixed(0)} KB. Files are deleted automatically within 1 hour.`);
-      } catch (e) {
-        setStatus(`Error: ${(e as Error).message}`);
-      } finally {
-        go.disabled = false;
-      }
-    });
-  </script>
+  </div>
 </Base>

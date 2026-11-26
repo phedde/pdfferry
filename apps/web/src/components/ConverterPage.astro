@@ -1,0 +1,62 @@
+---
+import Base from "../layouts/Base.astro";
+import ConverterTool from "./ConverterTool";
+import HowTo from "./HowTo.astro";
+import Faq from "./Faq.astro";
+import RelatedTools from "./RelatedTools.astro";
+import Prose from "./Prose.astro";
+import AdSlot from "./AdSlot.astro";
+import type { ConverterContent } from "../content/schema";
+import { strings, fmt, localePath } from "../i18n";
+import { softwareApp, faqPage, breadcrumbs } from "../lib/jsonld";
+import { TURNSTILE_SITE_KEY, MAX_UPLOAD_MB } from "../lib/config";
+
+interface Props { content: ConverterContent; alternates?: { hreflang: string; path: string }[] }
+const { content: c, alternates = [] } = Astro.props;
+const t = strings(c.locale);
+const url = new URL(localePath(c.locale, c.slug), Astro.site).href;
+const home = new URL(localePath(c.locale), Astro.site).href;
+const jsonLd = [
+  softwareApp(c, url),
+  faqPage(c.faqs),
+  breadcrumbs([{ name: t.page.breadcrumbHome, url: home }, { name: c.h1, url }]),
+];
+const formatLabel = c.format === "image" ? "" : c.format.toUpperCase();
+---
+<Base title={c.title} description={c.metaDescription} locale={c.locale} alternates={alternates} jsonLd={jsonLd}>
+  <div class="bg-gradient-to-b from-brand-50 to-white">
+    <div class="mx-auto max-w-3xl px-4 pt-10 pb-8 sm:pt-14">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{c.h1}</h1>
+      <p class="mt-3 text-lg text-slate-600">{c.intro}</p>
+      <div class="mt-6">
+        {c.format !== "image" && (
+          <ConverterTool
+            client:load
+            format={c.format}
+            locale={c.locale}
+            t={{ tool: t.tool, errors: t.errors }}
+            siteKey={TURNSTILE_SITE_KEY}
+            maxMb={MAX_UPLOAD_MB}
+          />
+        )}
+        <slot name="tool" />
+      </div>
+      <p class="mt-3 text-sm text-slate-500">{t.tool.privacyNote}</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-3xl px-4">
+    <AdSlot id="below-tool" />
+    <HowTo heading={fmt(t.page.howTo, { format: formatLabel || "images" })} steps={c.steps} />
+    <article class="prose-ferry mt-4">
+      {c.sections.map((s) => (
+        <section>
+          <h2>{s.h2}</h2>
+          <Prose body={s.body} />
+        </section>
+      ))}
+    </article>
+    <Faq heading={t.page.faq} faqs={c.faqs} />
+    <RelatedTools heading={t.page.related} slugs={c.related} locale={c.locale} allToolsLabel={t.page.allTools} />
+  </div>
+</Base>

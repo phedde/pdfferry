@@ -1,0 +1,52 @@
+{
+  "slug": "cbr-to-pdf",
+  "locale": "en",
+  "format": "cbr",
+  "title": "CBR to PDF Converter: Comics to PDF, Free | PDF Ferry",
+  "metaDescription": "Convert CBR comic book archives to PDF online for free. Pages stay in order and image quality is kept. Files are deleted within 1 hour.",
+  "h1": "CBR to PDF Converter",
+  "intro": "Convert CBR to PDF online, free. Turn a RAR comic book archive into one PDF that keeps every page in order and at full quality.",
+  "steps": [
+    "Upload your CBR comic",
+    "Keep the original page size or pick A4, Letter or A5",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is a CBR file?",
+      "body": "CBR stands for Comic Book RAR. It's a RAR archive that holds one image per page, usually JPEG or PNG. It works just like CBZ, which uses ZIP instead of RAR. Comic reader apps open the archive and show the pages in order by file name.\n\nCBR files are common for comics and manga shared online. The catch is that you need a comic reader, and on some devices also a RAR tool, to open them. Most e-readers and PDF apps can't open CBR files at all."
+    },
+    {
+      "h2": "Why convert CBR to PDF?",
+      "body": "PDF is one of the most widely supported formats. Converting CBR to PDF lets you:\n\n- Read comics in any PDF app, on any device\n- Load comics onto Kindle, Kobo and other e-readers that support PDF\n- Print pages or a full issue\n- Keep your collection in a single, standard format\n\nOur CBR to PDF converter keeps your images as they are. JPEG and PNG pages go into the PDF unchanged, so there's no quality loss. WEBP and GIF pages are converted to PNG, which is lossless too."
+    },
+    {
+      "h2": "Tips for CBR files",
+      "body": "Page order follows the file names in the archive, sorted the way people count, so page2 comes before page10. Hidden system files are skipped.\n\nChoose Same as the images for the best on-screen reading: each PDF page matches its image exactly. Choose A4, US Letter or A5 for printing: each image is scaled to fit the page without cropping.\n\nPassword-protected RAR files can't be converted. Some files named .cbr are actually ZIP archives; if yours won't convert here, try our CBZ to PDF converter instead.\n\nIf you plan to read on a Kindle or another e-ink reader, keep the original page size. E-readers scale each page to fit the screen, and pages with no borders use the space best. Black and white manga in particular stays crisp, because the original images are kept as they are."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is it free to convert CBR to PDF?",
+      "a": "Yes. It's free, with no account and no watermark. You can convert up to 5 comics at a time, each up to 95 MB."
+    },
+    {
+      "q": "Will my comic lose quality?",
+      "a": "No. JPEG and PNG pages are placed into the PDF without being compressed again. WEBP and GIF pages are converted to PNG, which keeps every pixel."
+    },
+    {
+      "q": "Can you convert password-protected or DRM-protected comics?",
+      "a": "No. We can't open password-protected RAR archives, we don't convert copy-protected files, and we don't remove DRM."
+    },
+    {
+      "q": "Is there a limit on pages?",
+      "a": "An archive can have up to 2,000 images and 1.5 GB of images once unpacked. The uploaded file itself can be up to 95 MB."
+    },
+    {
+      "q": "What happens to my file after conversion?",
+      "a": "Your CBR file is deleted as soon as it's converted, and the PDF is deleted automatically within 1 hour. We never look at the contents."
+    }
+  ],
+  "related": ["cbz-to-pdf", "djvu-to-pdf", "epub-to-pdf"],
+  "needsNativeReview": false
+}

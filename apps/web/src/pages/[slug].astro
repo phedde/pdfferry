@@ -1,0 +1,15 @@
+---
+import ConverterPage from "../components/ConverterPage.astro";
+import { convertersFor, type ConverterContent } from "../content/schema";
+
+export function getStaticPaths() {
+  // Image to PDF has its own page (browser-only tool), added in P4.
+  return convertersFor("en")
+    .filter((c) => c.format !== "image")
+    .map((content) => ({ params: { slug: content.slug }, props: { content } }));
+}
+
+interface Props { content: ConverterContent }
+const { content } = Astro.props;
+---
+<ConverterPage content={content} />

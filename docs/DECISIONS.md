@@ -91,3 +91,20 @@ No deviations needed.
 ### Local end-to-end (browser, `pnpm dev` with containers)
 - A sample EPUB went through the temporary home-page form (Turnstile test key) → session → upload → queue → container `conv-0` → R2 → download. 124 KB PDF, about 21 s under amd64 emulation. Download headers: `application/pdf`, `attachment; filename="My Test Book.pdf"; filename*=UTF-8''...`, `X-Robots-Tag: noindex`.
 - The DRM sample showed `DRM_PROTECTED` in the form.
+
+## P3: EN site, ConverterTool, converter and legal pages (2026-11-26)
+
+### Choices
+- **Content** lives in `src/content/converters/<locale>/<slug>.json` and is loaded with `import.meta.glob` (no Astro content collection config needed). In section bodies, blank lines split paragraphs, and lines starting with `- ` become lists.
+- **Turnstile** loads lazily, on the first pointer, focus or file interaction with the tool, in `interaction-only` appearance so most visitors never see a widget. Tokens are single use, so the widget is reset after each session request. The session lives in memory and is renewed 1 minute before it expires, or once on a `SESSION_REQUIRED` upload error.
+- **Home page tool** auto-detects the format by extension. Its page size select has "Best for each file" (the engine default) plus every preset; a preset the file's engine doesn't support falls back to that engine's default. Text size is shown with a hint that it only applies to calibre formats.
+- **Format pages:** comic pages show Fit/A4/Letter/A5 (default Fit); calibre pages show A4/Letter/A5/e-reader sizes (default A4); DjVu shows no paper options.
+- **File picker for FB2** also accepts `.zip`, because browsers only match the last extension.
+- **Fonts:** Inter variable, Latin subset only (48 KB woff2, OFL), copied from `@fontsource-variable/inter` into `public/fonts/` and preloaded on EN pages.
+- **Contact email** comes from `PUBLIC_CONTACT_EMAIL`. When unset, the privacy, terms and about pages show "our contact address (coming soon)" rather than an address that doesn't work. **Launch checklist: set it.**
+- **OG image** `/og/default.png` is referenced but not created yet (P6).
+- **Legal copy** (privacy, terms) is a plain-language draft. **Not legal advice: the human should have counsel confirm it** (plan section 15).
+
+### Quality gates
+- `apps/web/scripts/seo-lint.mjs` (run with `pnpm lint:seo`) checks the built HTML: one h1, lang, canonical, title <= 60 (EN), description <= 160, no duplicates, no em dashes, and the 3 JSON-LD types on tool pages. It also checks the content JSON: 3 steps, 2 to 3 sections, 5 FAQs including a DRM one, 3 related tools, 500 to 800 words, the keyword in title, H1, intro and an H2, and `needsNativeReview` on Arabic. It passes on all 12 pages.
+- Playwright EN flows (`pnpm test:e2e`): EPUB upload to PDF download, DRM error message, wrong file type, keyboard-only flow, and unique titles with canonicals.

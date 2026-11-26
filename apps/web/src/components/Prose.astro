@@ -1,0 +1,6 @@
+---
+import { blocks } from "../content/schema";
+interface Props { body: string }
+const { body } = Astro.props;
+---
+{blocks(body).map((b) => (b.type === "p" ? <p>{b.text}</p> : <ul>{b.items.map((i) => <li>{i}</li>)}</ul>))}

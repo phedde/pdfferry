@@ -1,0 +1,46 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import ContactEmail from "../components/ContactEmail.astro";
+---
+<LegalPage
+  title="Privacy Policy | PDF Ferry"
+  description="How PDF Ferry handles your files and data. Uploaded files and PDFs are deleted within 1 hour. No accounts, no tracking cookies."
+  h1="Privacy policy"
+  updated="Last updated: November 2026"
+>
+  <p>PDF Ferry converts files to PDF. We collect as little as we can, and we delete your files quickly. This page explains exactly what happens.</p>
+
+  <h2>Your files</h2>
+  <ul>
+    <li>When you convert an ebook, comic or DjVu file, it's uploaded to our servers on Cloudflare and used only to make your PDF.</li>
+    <li>The file you upload is deleted as soon as the conversion finishes.</li>
+    <li>The PDF we create is deleted automatically within 1 hour.</li>
+    <li>We never look at, read, share or sell the contents of your files, and we don't use them to train any software.</li>
+    <li>Our logs never record what's in your files or their full names.</li>
+  </ul>
+
+  <h2>What we record about conversions</h2>
+  <p>For each conversion we keep a short technical record for up to 90 days, so we can keep the service working and fair. It contains:</p>
+  <ul>
+    <li>The file format, the file sizes and the options you chose</li>
+    <li>Whether the conversion worked, how long it took and any error code</li>
+    <li>Your country, as reported by Cloudflare</li>
+    <li>A scrambled code made from your IP address (a hash). We don't store your IP address itself. The code changes every day, so it can't be used to follow you over time.</li>
+  </ul>
+  <p>The scrambled code is used only to stop abuse, for example by limiting how many files one person can convert per day.</p>
+
+  <h2>Bot protection</h2>
+  <p>We use Cloudflare Turnstile to check that conversions are started by people, not automated scripts. Turnstile may process information about your browser and device to do this. Cloudflare's privacy policy explains how it handles that data.</p>
+
+  <h2>Cookies and analytics</h2>
+  <p>We don't use advertising or tracking cookies. To understand how many people visit, we use Cloudflare Web Analytics, which doesn't use cookies and doesn't track you across websites.</p>
+
+  <h2>Accounts</h2>
+  <p>There are no accounts. We don't ask for your name or email address to convert files.</p>
+
+  <h2>Where your data is processed</h2>
+  <p>PDF Ferry runs on Cloudflare's network. Your files and records may be processed in data centers outside your country.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy? Contact us at <ContactEmail />.</p>
+</LegalPage>

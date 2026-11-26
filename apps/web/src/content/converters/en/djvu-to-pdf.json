@@ -1,0 +1,52 @@
+{
+  "slug": "djvu-to-pdf",
+  "locale": "en",
+  "format": "djvu",
+  "title": "DjVu to PDF Converter: Free and Private | PDF Ferry",
+  "metaDescription": "Convert DjVu scanned books and documents to PDF online for free. Every page is kept in order. Files are deleted within 1 hour.",
+  "h1": "DjVu to PDF Converter",
+  "intro": "Convert DjVu to PDF online, free. Turn scanned books, papers and documents in DjVu format into PDF files that open on any device.",
+  "steps": [
+    "Upload your DjVu file",
+    "Wait a few seconds while we convert each page",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is a DjVu file?",
+      "body": "DjVu (pronounced like déjà vu) is a format for scanned documents. It was designed to keep scans of books, journals and old papers small while staying sharp, by storing the text, drawings and background of each page separately. Digital libraries and archives often share scanned books as DjVu files, with the extension .djvu or .djv.\n\nThe problem is support. Very few apps, phones or e-readers open DjVu files, and most people don't have a DjVu viewer installed."
+    },
+    {
+      "h2": "Why convert DjVu to PDF?",
+      "body": "PDF opens on almost every computer, phone, tablet and e-reader, so converting DjVu to PDF makes a scanned book easy to read and share. Convert DjVu to PDF when you want to:\n\n- Read a scanned book without installing a DjVu viewer\n- Send a document to someone who can't open DjVu\n- Print pages\n- Use PDF tools to annotate, sign or combine documents\n\nOur DjVu to PDF converter uses DjVuLibre, the standard open source DjVu toolkit. Each page is rendered into the PDF as an image, the same way it looks in a DjVu viewer, and every page stays in its original order."
+    },
+    {
+      "h2": "Good to know about DjVu conversion",
+      "body": "Page size options don't apply to DjVu files. Each PDF page keeps the size of the original scan.\n\nBecause pages become images, the PDF can be larger than the DjVu file, since DjVu compresses scans very efficiently. If you need to search or copy the text, run the PDF through an OCR tool afterwards.\n\nBig scanned books with hundreds of pages take longer to convert. If a very large file times out, try splitting it first.\n\nDjVu files from digital libraries often hold old books, maps and academic papers that were scanned decades ago. Converting them to PDF is a simple way to keep them readable on modern devices, and to store them alongside your other documents. The page images are kept at good quality, so small print and diagrams stay legible."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is this DjVu to PDF converter free?",
+      "a": "Yes. It's free, with no account and no watermark. You can convert up to 5 files at a time, each up to 95 MB."
+    },
+    {
+      "q": "Why is my PDF bigger than the DjVu file?",
+      "a": "DjVu is designed to compress scans very tightly. PDF pages are stored as regular images, which usually take more space for the same quality."
+    },
+    {
+      "q": "Can I choose the page size?",
+      "a": "No. DjVu pages are converted at their original size, so the PDF matches the scan."
+    },
+    {
+      "q": "Can you convert DRM-protected files?",
+      "a": "No. We don't convert copy-protected files and we don't remove DRM. Regular DjVu files aren't protected."
+    },
+    {
+      "q": "Is my document kept on your servers?",
+      "a": "No. Your DjVu file is deleted as soon as it's converted, and the PDF is deleted automatically within 1 hour. We never look at the contents."
+    }
+  ],
+  "related": ["epub-to-pdf", "cbz-to-pdf", "cbr-to-pdf"],
+  "needsNativeReview": false
+}

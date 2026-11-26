@@ -1,0 +1,52 @@
+{
+  "slug": "cbz-to-pdf",
+  "locale": "en",
+  "format": "cbz",
+  "title": "CBZ to PDF Converter: Comics to PDF, Free | PDF Ferry",
+  "metaDescription": "Convert CBZ comic book archives to PDF online for free. Pages stay in order and image quality is kept. Files are deleted within 1 hour.",
+  "h1": "CBZ to PDF Converter",
+  "intro": "Convert CBZ to PDF online, free. Turn a comic book archive into a single PDF with every page in the right order and the original image quality.",
+  "steps": [
+    "Upload your CBZ comic",
+    "Keep the original page size or pick A4, Letter or A5",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is a CBZ file?",
+      "body": "CBZ stands for Comic Book ZIP. It's a regular ZIP archive full of images, one per page, usually JPEG or PNG. The Z means ZIP; the similar CBR format uses RAR instead. Comic readers open the archive and show the images in order by file name.\n\nCBZ is simple and popular for comics, manga and scanned magazines. But you need a comic reader app to open one, and most e-readers, printers and PDF apps can't use them."
+    },
+    {
+      "h2": "Why convert CBZ to PDF?",
+      "body": "A PDF is a single file that opens almost everywhere, including Kindle and Kobo devices, tablets, phones and computers. Converting CBZ to PDF is useful to:\n\n- Read comics in any PDF reader, without a comic app\n- Send a comic to an e-reader that supports PDF\n- Print pages or a whole issue\n- Keep a collection in one widely supported format\n\nOur CBZ to PDF converter keeps your images as they are. JPEG and PNG pages go into the PDF without being compressed again, so there's no loss of quality. WEBP and GIF pages are converted to PNG, which is also lossless."
+    },
+    {
+      "h2": "Page order and page size",
+      "body": "Pages are sorted by file name the way people count, so page2 comes before page10. Folders inside the archive are sorted the same way. Hidden system files, such as the __MACOSX folder that Mac computers add, are skipped.\n\nFor page size, you have two choices:\n\n- Same as the images: each PDF page matches the size of its image, with no borders. This is best for reading on a screen.\n- A4, US Letter or A5: each image is scaled to fit the page without cropping. This is best for printing.\n\nArchives can have up to 2,000 images and 1.5 GB of images once unpacked."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is this CBZ to PDF converter free?",
+      "a": "Yes. It's free, with no sign-up and no watermark. You can convert up to 5 comics at a time, each up to 95 MB."
+    },
+    {
+      "q": "Will the image quality drop?",
+      "a": "No. JPEG and PNG pages are placed in the PDF unchanged. Only WEBP and GIF pages are converted, and they're converted to PNG, which doesn't lose quality."
+    },
+    {
+      "q": "Why are my pages in the wrong order?",
+      "a": "Pages follow the file names inside the archive. We sort numbers naturally, so 2 comes before 10. If the file names themselves are out of order, rename them before zipping the comic."
+    },
+    {
+      "q": "Can you convert DRM-protected comics?",
+      "a": "No. We don't convert copy-protected files and we don't remove DRM. Regular CBZ files aren't protected."
+    },
+    {
+      "q": "What happens to my comic after conversion?",
+      "a": "Your CBZ file is deleted as soon as it's converted, and the PDF is deleted automatically within 1 hour. We never look at the contents."
+    }
+  ],
+  "related": ["cbr-to-pdf", "djvu-to-pdf", "epub-to-pdf"],
+  "needsNativeReview": false
+}

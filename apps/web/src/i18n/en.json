@@ -1,0 +1,80 @@
+{
+  "site": {
+    "name": "PDF Ferry",
+    "tagline": "Convert ebooks, comics and images to PDF. Free, fast and private.",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main",
+    "tools": "Tools",
+    "home": "Home",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "about": "About"
+  },
+  "tool": {
+    "dropTitle": "Drop your files here",
+    "dropTitleOne": "Drop your {format} file here",
+    "orChoose": "or",
+    "chooseFiles": "Choose files",
+    "limits": "Up to 5 files, {maxMb} MB each.",
+    "paper": "Page size",
+    "paperAuto": "Best for each file",
+    "paperOptions": {
+      "a4": "A4",
+      "letter": "US Letter",
+      "a5": "A5",
+      "ereader6": "6 inch e-reader",
+      "ereader7": "7 inch e-reader",
+      "fit": "Same as the images"
+    },
+    "font": "Text size",
+    "fontOptions": { "s": "Small", "m": "Medium", "l": "Large" },
+    "fontHint": "Text size applies to EPUB, MOBI, AZW3 and FB2 files.",
+    "convert": "Convert to PDF",
+    "convertMore": "Convert more files",
+    "verifying": "Checking you're human...",
+    "status": {
+      "waiting": "Waiting",
+      "uploading": "Uploading {pct}%",
+      "queued": "In line",
+      "coldStart": "Starting the converter, this can take a few seconds.",
+      "processing": "Converting",
+      "done": "Ready",
+      "error": "Failed"
+    },
+    "download": "Download PDF",
+    "downloadName": "Download {name}",
+    "retention": "Files are deleted automatically within 1 hour.",
+    "tooMany": "You can convert up to 5 files at a time. Only the first 5 were added.",
+    "wrongType": "{name} isn't a supported file type here.",
+    "remove": "Remove {name}",
+    "privacyNote": "Your files are only used to make your PDF, and are deleted within 1 hour."
+  },
+  "errors": {
+    "INVALID_OPTIONS": "Something about this request wasn't valid. Please reload the page and try again.",
+    "UNSUPPORTED_FORMAT": "This file doesn't look like the format its name says. Check that it isn't damaged or renamed.",
+    "FILE_TOO_LARGE": "This file is larger than {maxMb} MB, which is the most we can convert.",
+    "SESSION_REQUIRED": "Your session expired. Please try again.",
+    "RATE_LIMITED": "You've converted a lot of files in a short time. Please wait a little and try again.",
+    "DRM_PROTECTED": "This book is copy-protected (DRM), so we can't convert it. Books bought from stores like Kindle or Kobo are often protected.",
+    "CORRUPT_FILE": "We couldn't read this file. It may be damaged or use a feature we don't support.",
+    "ARCHIVE_TOO_LARGE": "This comic archive is too large to convert. It has too many pages or images that are too big.",
+    "TIMEOUT": "This file took too long to convert. Very large or complex files sometimes can't be converted.",
+    "NOT_FOUND": "This file is no longer available. Converted files are deleted after 1 hour.",
+    "INTERNAL": "Something went wrong on our side. Please try again.",
+    "NETWORK": "The connection was lost. Check your internet connection and try again."
+  },
+  "page": {
+    "howTo": "How to convert {format} to PDF",
+    "faq": "Frequently asked questions",
+    "related": "Other converters",
+    "allTools": "All tools",
+    "breadcrumbHome": "Home"
+  },
+  "footer": {
+    "tools": "Converters",
+    "company": "PDF Ferry",
+    "note": "PDF Ferry does not remove copy protection (DRM) and does not keep your files."
+  }
+}

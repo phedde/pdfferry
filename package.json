@@ -10,10 +10,13 @@
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck",
     "cf-typegen": "wrangler types apps/api/worker-configuration.d.ts",
-    "db:migrate:local": "wrangler d1 migrations apply pdfferry --local"
+    "db:migrate:local": "wrangler d1 migrations apply pdfferry --local",
+    "test:e2e": "playwright test",
+    "lint:seo": "pnpm build:web && node apps/web/scripts/seo-lint.mjs"
   },
   "devDependencies": {
-    "wrangler": "^4.168.0",
-    "typescript": "^7.0.2"
+    "@playwright/test": "^1.65.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.168.0"
   }
 }

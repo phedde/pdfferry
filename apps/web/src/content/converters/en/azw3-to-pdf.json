@@ -1,0 +1,52 @@
+{
+  "slug": "azw3-to-pdf",
+  "locale": "en",
+  "format": "azw3",
+  "title": "AZW3 to PDF Converter: Free and Private | PDF Ferry",
+  "metaDescription": "Convert AZW3 Kindle ebooks to PDF online for free. Choose A4, Letter or e-reader page size. Protected books are not converted.",
+  "h1": "AZW3 to PDF Converter",
+  "intro": "Convert AZW3 to PDF online, free. Turn Kindle Format 8 ebooks into PDF files that open on any computer, phone or printer.",
+  "steps": [
+    "Upload your AZW3 file",
+    "Pick a page size and text size",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is an AZW3 file?",
+      "body": "AZW3 is Amazon's Kindle Format 8, also called KF8. It replaced the older MOBI format and supports richer layouts: embedded fonts, better tables, and more control over styles. You'll often find AZW3 files from ebook tools, self-published authors and personal ebook libraries.\n\nAZW3 is built for Kindle devices and apps. Outside that ecosystem, few programs open it, and printers can't use it at all. The text reflows to fit each screen, so there are no fixed pages."
+    },
+    {
+      "h2": "Why convert AZW3 to PDF?",
+      "body": "A PDF opens on nearly every device without a Kindle app, and it keeps the same pages everywhere. Converting AZW3 to PDF helps when you want to:\n\n- Read a Kindle-format book on a device without a Kindle app\n- Print some or all of a book\n- Share a document whose layout won't change\n- Annotate pages in a PDF editor\n\nOur AZW3 to PDF converter uses calibre, a widely used open source ebook engine. It carries over the text, styles, images and embedded fonts, and builds fixed pages in the size you pick."
+    },
+    {
+      "h2": "Which page size should I choose?",
+      "body": "Each page size suits a different use:\n\n- A4 and US Letter are for printing. They have wide margins and page numbers.\n- A5 is a smaller, book-like page that reads well on tablets.\n- The 6 inch and 7 inch e-reader sizes match common e-ink screens and use small margins.\n\nText size also matters. Larger text means more pages but easier reading on small screens. If you're not sure, start with A4 and Medium.\n\nBooks with complex layouts, such as cookbooks, textbooks or books with many tables, usually look best at A4 or US Letter, where there's room for wide content. Simple novels look good at any size. If a page looks crowded, convert again with a larger page size or a smaller text size. Converting the same file again is free, and each conversion only takes a few seconds."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is this AZW3 to PDF converter free?",
+      "a": "Yes. There's no cost, no account and no watermark. You can convert up to 5 files at a time, each up to 95 MB."
+    },
+    {
+      "q": "Can you convert DRM-protected AZW3 files?",
+      "a": "No. Kindle books bought from Amazon are usually protected with DRM. We detect protected files and don't convert them, and we don't remove DRM."
+    },
+    {
+      "q": "What's the difference between AZW3 and MOBI?",
+      "a": "AZW3 (KF8) is the newer Kindle format. It supports more styling than MOBI, so if you have both versions of a book, AZW3 usually gives a better PDF."
+    },
+    {
+      "q": "Do you support AZW or KFX files?",
+      "a": "Not at the moment. This converter accepts AZW3 files. Older .azw files and newer KFX files are usually copy-protected Kindle downloads."
+    },
+    {
+      "q": "Are my files kept after conversion?",
+      "a": "No. Your AZW3 file is deleted once it's converted, and the PDF is deleted automatically within 1 hour."
+    }
+  ],
+  "related": ["mobi-to-pdf", "epub-to-pdf", "fb2-to-pdf"],
+  "needsNativeReview": false
+}

@@ -1,0 +1,8 @@
+---
+// Reserved ad space behind PUBLIC_ADS. When ads are off, nothing renders.
+// When on, the slot keeps a fixed min-height so ads loading later cause no layout shift.
+interface Props { id: string; height?: number }
+const { id, height = 250 } = Astro.props;
+const enabled = import.meta.env.PUBLIC_ADS === "true";
+---
+{enabled && <aside data-ad-slot={id} aria-label="Advertisement" class="mx-auto my-8 w-full max-w-3xl" style={`min-height:${height}px`}></aside>}

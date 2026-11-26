@@ -7,3 +7,5 @@ dist/
 *.log
 containers/converter/test/artifacts/
 containers/converter/test/fixtures/
+test-results/
+playwright-report/

@@ -1,0 +1,52 @@
+{
+  "slug": "fb2-to-pdf",
+  "locale": "en",
+  "format": "fb2",
+  "title": "FB2 to PDF Converter: Free and Private | PDF Ferry",
+  "metaDescription": "Convert FB2 and FB2.ZIP ebooks to PDF online for free. Choose A4, Letter or e-reader page size. Files are deleted within 1 hour.",
+  "h1": "FB2 to PDF Converter",
+  "intro": "Convert FB2 to PDF online, free. Upload a FictionBook file or a zipped .fb2.zip and get a PDF you can read anywhere or print.",
+  "steps": [
+    "Upload your FB2 or FB2.ZIP file",
+    "Pick a page size and text size",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is an FB2 file?",
+      "body": "FB2, short for FictionBook 2, is an ebook format based on XML. It's especially popular in Russia, Ukraine and other Eastern European countries, where many online libraries share books as FB2 files. Books are often zipped to save space, so you'll also see files ending in .fb2.zip.\n\nAn FB2 file describes the structure of a book rather than its look: chapters, titles, paragraphs, notes and the cover image. Reading apps decide how it looks. Many popular apps and most devices outside that region don't support FB2 at all."
+    },
+    {
+      "h2": "Why convert FB2 to PDF?",
+      "body": "PDF works on every computer, phone and tablet, and it prints reliably. Converting FB2 to PDF lets you:\n\n- Read FictionBook books in apps that don't support FB2\n- Print a book or a few chapters\n- Share a book with someone who doesn't have an FB2 reader\n- Keep the same page numbers on every device\n\nOur FB2 to PDF converter uses calibre, a mature open source ebook engine. It keeps the chapters, headings, notes and images, and lays the text out on fixed pages in the size you choose. Cyrillic text is supported, along with Latin and many other scripts."
+    },
+    {
+      "h2": "Tips for FB2 files",
+      "body": "You don't need to unzip .fb2.zip files first. Upload the zipped file as it is and we'll find the book inside.\n\nFor printing, choose A4 or US Letter. For reading on an e-ink device, the 6 inch and 7 inch e-reader sizes fill the screen better. If the text feels small, choose Large text size.\n\nFB2 books often include footnotes and endnotes. In the PDF they appear as notes at the end of the book or chapter, with links you can tap to jump between the text and the note. Poems, epigraphs and quotes keep their own styles, and the cover image from the FB2 file becomes the first page of the PDF.\n\nIf you have the same book in EPUB format, either file will give a good result."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is it free to convert FB2 to PDF?",
+      "a": "Yes. It's free, with no account and no watermark. You can convert up to 5 files at a time, each up to 95 MB."
+    },
+    {
+      "q": "Can I upload .fb2.zip files?",
+      "a": "Yes. Upload the .fb2.zip file directly. We open the archive and convert the FB2 book inside."
+    },
+    {
+      "q": "Does the PDF support Cyrillic text?",
+      "a": "Yes. Russian, Ukrainian and other Cyrillic text converts correctly, and the PDF includes the fonts it needs."
+    },
+    {
+      "q": "Can you convert DRM-protected books?",
+      "a": "No. We don't convert copy-protected books and we don't remove DRM. Most FB2 files aren't protected, so this rarely comes up."
+    },
+    {
+      "q": "What happens to my file?",
+      "a": "Your FB2 file is deleted as soon as it's converted, and the PDF is deleted automatically within 1 hour. We never look at the contents."
+    }
+  ],
+  "related": ["epub-to-pdf", "mobi-to-pdf", "djvu-to-pdf"],
+  "needsNativeReview": false
+}

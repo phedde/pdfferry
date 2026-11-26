@@ -1,0 +1,52 @@
+{
+  "slug": "mobi-to-pdf",
+  "locale": "en",
+  "format": "mobi",
+  "title": "MOBI to PDF Converter: Free and Private | PDF Ferry",
+  "metaDescription": "Convert MOBI ebooks to PDF online for free. Choose A4, Letter or e-reader page size and text size. Files are deleted within 1 hour.",
+  "h1": "MOBI to PDF Converter",
+  "intro": "Convert MOBI to PDF online, free. Turn older Kindle and Mobipocket ebooks into PDF files you can read on any device or print.",
+  "steps": [
+    "Upload your MOBI file",
+    "Pick a page size and text size",
+    "Download your PDF"
+  ],
+  "sections": [
+    {
+      "h2": "What is a MOBI file?",
+      "body": "MOBI is the Mobipocket ebook format. Amazon bought Mobipocket and used MOBI for early Kindle books, so many older Kindle downloads, free classics and ebook collections are still MOBI files. Files ending in .prc are usually the same format.\n\nLike other ebook formats, MOBI text reflows to fit the screen. That works well on a Kindle, but most computers, phones and printers can't open MOBI files without extra software. Amazon has also moved new Kindle books to newer formats, so MOBI support keeps shrinking."
+    },
+    {
+      "h2": "Why convert MOBI to PDF?",
+      "body": "Converting MOBI to PDF gives you a file that opens almost anywhere, without a Kindle app. People convert MOBI to PDF to:\n\n- Read old Kindle or Mobipocket books on a laptop, tablet or phone\n- Print a book or part of it\n- Keep a long-term copy in a format that won't go out of date\n- Share a document that looks the same for everyone\n\nOur MOBI to PDF converter uses calibre, a mature open source ebook engine. It keeps the text, headings, images and chapter structure, and lays the book out on fixed pages in the size you choose."
+    },
+    {
+      "h2": "Tips for converting MOBI files",
+      "body": "Choose A4 or US Letter if you plan to print. These sizes get normal margins and page numbers. For reading on an e-ink device, the 6 inch and 7 inch e-reader sizes use small margins so the text fills the screen.\n\nIf your file came from a Kindle and won't convert, it may be copy-protected. Protected Kindle books can't be converted here.\n\nIf you have the same book as both MOBI and AZW3, use the AZW3 version. AZW3 is the newer Kindle format and often keeps formatting better.\n\nOld MOBI files sometimes have simple formatting, with few headings or images. That's normal for the format, and the PDF will match what's in the file."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is it free to convert MOBI to PDF?",
+      "a": "Yes. It's free, with no sign-up and no watermark. You can convert up to 5 files at a time, each up to 95 MB."
+    },
+    {
+      "q": "Can you convert DRM-protected Kindle books?",
+      "a": "No. Kindle books bought from Amazon are usually protected with DRM. We detect protected MOBI files and don't convert them, and we don't remove DRM."
+    },
+    {
+      "q": "Do you accept .prc files?",
+      "a": "Yes. PRC files from Mobipocket use the same format as MOBI, so you can upload them here."
+    },
+    {
+      "q": "What happens to my file after conversion?",
+      "a": "Your MOBI file is deleted as soon as the conversion finishes, and the PDF is deleted automatically within 1 hour. We never look at the contents."
+    },
+    {
+      "q": "Why does my PDF have a different number of pages than my Kindle?",
+      "a": "Kindle pages change with the screen and font size. A PDF has fixed pages, so the page count depends on the page size and text size you pick here."
+    }
+  ],
+  "related": ["epub-to-pdf", "azw3-to-pdf", "fb2-to-pdf"],
+  "needsNativeReview": false
+}
