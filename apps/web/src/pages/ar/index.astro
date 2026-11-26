@@ -1,0 +1,55 @@
+---
+// Arabic copy is a draft: needs native review before launch.
+import Base from "../../layouts/Base.astro";
+import ImageToPdfTool from "../../components/ImageToPdfTool";
+import AdSlot from "../../components/AdSlot.astro";
+import { strings, localePath } from "../../i18n";
+import { AR_TOOLS } from "../../data/tools";
+
+const t = strings("ar");
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebSite", name: t.site.name, url: new URL("/ar", Astro.site).href, inLanguage: "ar" },
+];
+---
+<Base
+  locale="ar"
+  title="PDF Ferry: تحويل الصور والكتب الإلكترونية إلى PDF مجانًا"
+  description="حوّل الصور إلى PDF داخل متصفحك دون رفعها، وحوّل كتب EPUB إلى PDF مجانًا. دون تسجيل ودون علامة مائية."
+  jsonLd={jsonLd}
+>
+  <div class="bg-gradient-to-b from-brand-50 to-white">
+    <div class="mx-auto max-w-3xl px-4 pt-10 pb-8 sm:pt-14">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">حوّل صورك وكتبك إلى PDF مجانًا</h1>
+      <p class="mt-3 text-lg text-slate-600">أضف صورك وأنشئ ملف PDF خلال ثوانٍ. يتم كل شيء داخل متصفحك، فلا تُرفع صورك إلى أي خادم.</p>
+      <div class="mt-6">
+        <ImageToPdfTool client:load locale="ar" t={t.imageTool} />
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-5xl px-4">
+    <AdSlot id="home-below-tool" />
+    <h2 class="mt-12 text-2xl font-bold text-slate-900">اختر أداة التحويل</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+      {AR_TOOLS.map((tool) => (
+        <li>
+          <a href={localePath("ar", tool.slug)} class="block h-full rounded-xl border border-slate-200 p-5 hover:border-brand-600 hover:shadow-sm">
+            <span class="text-lg font-semibold text-slate-900">{tool.label}</span>
+            <span class="mt-1 block text-sm text-slate-600">{tool.blurb}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <section class="prose-ferry mx-auto mt-12 max-w-3xl">
+      <h2>لماذا PDF Ferry؟</h2>
+      <ul>
+        <li>مجاني بالكامل، دون حساب ودون علامة مائية على ملفاتك.</li>
+        <li>خصوصية تامة: تُنشأ ملفات PDF من الصور داخل متصفحك، وتُحذف الكتب المرفوعة خلال ساعة واحدة.</li>
+        <li>يدعم صور آيفون بصيغة HEIC ويعرضها بالاتجاه الصحيح.</li>
+        <li>يدعم الكتب العربية مع الحفاظ على اتصال الحروف واتجاه الكتابة.</li>
+        <li>صريح بشأن الحدود: لا نزيل الحماية من النسخ (DRM)، ونخبرك بوضوح عندما يتعذّر تحويل ملف.</li>
+      </ul>
+    </section>
+  </div>
+</Base>

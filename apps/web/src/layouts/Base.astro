@@ -2,30 +2,34 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { strings, type Locale } from "../i18n";
+import { strings, localePath, type Locale } from "../i18n";
+import { BILINGUAL, parsePath } from "../data/tools";
 
-interface Alternate {
-  hreflang: string;
-  path: string;
-}
 interface Props {
   title: string;
   description: string;
   locale?: Locale;
-  /** hreflang alternates. Only pass for pages that exist in both locales. */
-  alternates?: Alternate[];
   jsonLd?: object[];
   ogType?: "website" | "article";
   noindex?: boolean;
 }
 
-const { title, description, locale = "en", alternates = [], jsonLd = [], ogType = "website", noindex = false } = Astro.props;
+const { title, description, locale = "en", jsonLd = [], ogType = "website", noindex = false } = Astro.props;
 const t = strings(locale);
 const dir = locale === "ar" ? "rtl" : "ltr";
 const site = Astro.site!;
-// build.format "file" gives pathnames like "/index.html" or "/ar/index.html": map them to "/" and "/ar".
-const path = Astro.url.pathname.replace(/\.html$/, "").replace(/(^|\/)index$/, "").replace(/\/$/, "") || "/";
+const { slug } = parsePath(Astro.url.pathname);
+const path = localePath(locale, slug);
 const canonical = new URL(path, site).href;
+// hreflang only for pages that exist in both locales (plan 8.4).
+const bilingual = !noindex && BILINGUAL.has(slug);
+const alternates = bilingual
+  ? [
+      { hreflang: "en", href: new URL(localePath("en", slug), site).href },
+      { hreflang: "ar", href: new URL(localePath("ar", slug), site).href },
+      { hreflang: "x-default", href: new URL(localePath("en", slug), site).href },
+    ]
+  : [];
 const ogImage = new URL("/og/default.png", site).href;
 const analyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
@@ -36,25 +40,27 @@ const analyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={new URL(a.path, site).href} />)}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {locale === "en" && <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />}
+    {locale === "ar" && <link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t.site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:locale" content={locale === "ar" ? "ar_SA" : "en_US"} />
+    <meta property="og:locale" content={locale === "ar" ? "ar_AR" : "en_US"} />
+    {bilingual && <meta property="og:locale:alternate" content={locale === "ar" ? "en_US" : "ar_AR"} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#174bab" />
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body class="flex min-h-screen flex-col bg-white font-sans text-slate-900 antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow">{t.site.skipToContent}</a>
-    <Header locale={locale} />
+    <Header locale={locale} slug={slug} />
     <main id="main" class="flex-1">
       <slot />
     </main>

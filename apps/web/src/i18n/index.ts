@@ -1,9 +1,10 @@
 import en from "./en.json";
+import ar from "./ar.json";
 
 export type Locale = "en" | "ar";
 export type Strings = typeof en;
 
-const dictionaries: Record<Locale, Strings> = { en, ar: en }; // ar.json arrives in P5
+const dictionaries: Record<Locale, Strings> = { en, ar };
 
 export function strings(locale: Locale): Strings {
   return dictionaries[locale];

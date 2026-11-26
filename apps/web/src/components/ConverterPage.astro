@@ -11,8 +11,8 @@ import { strings, fmt, localePath } from "../i18n";
 import { softwareApp, faqPage, breadcrumbs } from "../lib/jsonld";
 import { TURNSTILE_SITE_KEY, MAX_UPLOAD_MB } from "../lib/config";
 
-interface Props { content: ConverterContent; alternates?: { hreflang: string; path: string }[] }
-const { content: c, alternates = [] } = Astro.props;
+interface Props { content: ConverterContent }
+const { content: c } = Astro.props;
 const t = strings(c.locale);
 const url = new URL(localePath(c.locale, c.slug), Astro.site).href;
 const home = new URL(localePath(c.locale), Astro.site).href;
@@ -21,9 +21,9 @@ const jsonLd = [
   faqPage(c.faqs),
   breadcrumbs([{ name: t.page.breadcrumbHome, url: home }, { name: c.h1, url }]),
 ];
-const formatLabel = c.format === "image" ? "" : c.format.toUpperCase();
+const formatLabel = c.format === "image" ? (c.locale === "ar" ? "الصور" : "images") : c.format.toUpperCase();
 ---
-<Base title={c.title} description={c.metaDescription} locale={c.locale} alternates={alternates} jsonLd={jsonLd}>
+<Base title={c.title} description={c.metaDescription} locale={c.locale} jsonLd={jsonLd}>
   <div class="bg-gradient-to-b from-brand-50 to-white">
     <div class="mx-auto max-w-3xl px-4 pt-10 pb-8 sm:pt-14">
       <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{c.h1}</h1>
@@ -47,7 +47,7 @@ const formatLabel = c.format === "image" ? "" : c.format.toUpperCase();
 
   <div class="mx-auto max-w-3xl px-4">
     <AdSlot id="below-tool" />
-    <HowTo heading={fmt(t.page.howTo, { format: formatLabel || "images" })} steps={c.steps} />
+    <HowTo heading={fmt(t.page.howTo, { format: formatLabel })} steps={c.steps} />
     <article class="prose-ferry mt-4">
       {c.sections.map((s) => (
         <section>

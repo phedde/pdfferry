@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import { AR_TOOLS } from "../../data/tools";
+import { localePath } from "../../i18n";
+---
+<Base locale="ar" title="الصفحة غير موجودة | PDF Ferry" description="هذه الصفحة غير موجودة. جرّب إحدى أدوات التحويل المجانية." noindex>
+  <div class="mx-auto max-w-3xl px-4 py-16">
+    <h1 class="text-3xl font-extrabold text-slate-900">الصفحة غير موجودة</h1>
+    <p class="mt-4 text-slate-600">هذه الصفحة غير موجودة أو نُقلت. إليك أدوات التحويل لدينا:</p>
+    <ul class="mt-6 flex flex-wrap gap-3">
+      {AR_TOOLS.map((tool) => <li><a class="inline-block rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:border-brand-600" href={localePath("ar", tool.slug)}>{tool.label}</a></li>)}
+    </ul>
+    <p class="mt-8"><a class="font-medium text-brand-700 underline" href="/ar">العودة إلى الصفحة الرئيسية</a></p>
+  </div>
+</Base>

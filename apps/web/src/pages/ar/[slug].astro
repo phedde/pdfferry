@@ -1,0 +1,17 @@
+---
+import ConverterPage from "../../components/ConverterPage.astro";
+import ImageToPdfTool from "../../components/ImageToPdfTool";
+import { convertersFor, type ConverterContent } from "../../content/schema";
+import { strings } from "../../i18n";
+
+export function getStaticPaths() {
+  return convertersFor("ar").map((content) => ({ params: { slug: content.slug }, props: { content } }));
+}
+
+interface Props { content: ConverterContent }
+const { content } = Astro.props;
+const t = strings("ar");
+---
+<ConverterPage content={content}>
+  {content.format === "image" && <ImageToPdfTool slot="tool" client:load locale="ar" t={t.imageTool} />}
+</ConverterPage>

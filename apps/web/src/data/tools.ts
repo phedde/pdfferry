@@ -1,4 +1,5 @@
 import type { ServerFormat } from "@pdfferry/shared/formats";
+import type { Locale } from "../i18n";
 
 export interface ToolLink {
   slug: string;
@@ -21,4 +22,20 @@ export const EN_TOOLS: ToolLink[] = [
   { slug: "image-to-pdf", label: "Image to PDF", blurb: "JPG, PNG and HEIC photos, made in your browser." },
 ];
 
-export const toolBySlug = (slug: string) => EN_TOOLS.find((t) => t.slug === slug);
+/** AR pages (plan 9.1). Draft copy: needs native review. */
+export const AR_TOOLS: ToolLink[] = [
+  { slug: "image-to-pdf", label: "تحويل الصور إلى PDF", blurb: "صور JPG وPNG وHEIC، داخل متصفحك دون رفع." },
+  { slug: "epub-to-pdf", label: "تحويل EPUB إلى PDF", format: "epub", blurb: "كتب EPUB الإلكترونية بحجم الصفحة الذي تختاره." },
+];
+
+export const toolsFor = (locale: Locale) => (locale === "ar" ? AR_TOOLS : EN_TOOLS);
+
+/** Slugs ("" = home) that exist in BOTH locales. Only these get hreflang alternates. */
+export const BILINGUAL = new Set(["", "image-to-pdf", "epub-to-pdf", "privacy", "terms"]);
+
+/** Split a pathname like "/ar/epub-to-pdf" into locale and slug. */
+export function parsePath(pathname: string): { locale: Locale; slug: string } {
+  const clean = pathname.replace(/\.html$/, "").replace(/(^|\/)index$/, "").replace(/\/$/, "");
+  if (clean === "/ar" || clean.startsWith("/ar/")) return { locale: "ar", slug: clean.slice(4) };
+  return { locale: "en", slug: clean.replace(/^\//, "") };
+}

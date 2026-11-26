@@ -51,6 +51,34 @@ for (const file of pages) {
     for (const t of ["SoftwareApplication", "FAQPage", "BreadcrumbList"]) if (!types.includes(t)) err(where, `missing ${t} JSON-LD`);
   }
 }
+// ---- hreflang pairs ---------------------------------------------------------
+// Every alternate must point to a built page that lists the same alternates back (reciprocal),
+// with en, ar and x-default (-> en).
+const fileForPath = (p) => join(DIST, p === "/" ? "index.html" : `${p.replace(/^\//, "")}.html`);
+const alternatesOf = (html) =>
+  [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], new URL(m[2]).pathname]);
+for (const file of pages) {
+  const where = relative(DIST, file);
+  const alts = alternatesOf(readFileSync(file, "utf8"));
+  if (!alts.length) continue;
+  const map = Object.fromEntries(alts);
+  for (const k of ["en", "ar", "x-default"]) if (!map[k]) err(where, `hreflang set missing "${k}"`);
+  if (map["x-default"] !== map.en) err(where, "x-default must point to the en page");
+  for (const [lang, path] of alts) {
+    let target;
+    try {
+      target = readFileSync(fileForPath(path), "utf8");
+    } catch {
+      err(where, `hreflang ${lang} -> ${path} does not exist`);
+      continue;
+    }
+    const back = Object.fromEntries(alternatesOf(target));
+    if (JSON.stringify(back) !== JSON.stringify(map)) err(where, `hreflang ${lang} -> ${path} is not reciprocal`);
+    const tLang = target.match(/<html[^>]*lang="([^"]+)"/)?.[1];
+    if (lang !== "x-default" && tLang !== lang) err(where, `hreflang ${lang} -> ${path} has lang="${tLang}"`);
+  }
+}
+
 for (const [t, where] of titles) if (where.length > 1) err(where.join(", "), `duplicate title "${t}"`);
 for (const [d, where] of descs) if (where.length > 1) err(where.join(", "), `duplicate description "${d.slice(0, 50)}..."`);
 
@@ -66,7 +94,16 @@ for (const file of walk(CONTENT).filter((p) => p.endsWith(".json"))) {
   if (c.sections?.length < 2 || c.sections?.length > 3) err(where, "needs 2 to 3 sections");
   if (c.faqs?.length !== 5) err(where, "needs exactly 5 FAQs");
   if (!c.faqs?.some((f) => /DRM/i.test(f.q))) err(where, "needs a DRM FAQ");
-  if (c.related?.length !== 3) err(where, "needs 3 related tools");
+  // EN: 3 related tools. AR has only 2 tool pages, so each links to the other one.
+  if (c.locale === "en" ? c.related?.length !== 3 : !(c.related?.length >= 1)) err(where, "wrong number of related tools");
+  for (const slug of c.related ?? []) {
+    const path = c.locale === "en" ? `/${slug}` : `/ar/${slug}`;
+    try {
+      statSync(fileForPath(path));
+    } catch {
+      err(where, `related tool ${path} does not exist`);
+    }
+  }
   if (c.locale === "en") {
     const body = [c.intro, ...c.steps, ...c.sections.flatMap((s) => [s.h2, s.body]), ...c.faqs.flatMap((f) => [f.q, f.a])].join(" ");
     const n = words(body);

@@ -128,3 +128,23 @@ No deviations needed.
   - **No request is anything but a same-origin GET with no body.**
   - Keyboard reorder plus rotate, and A4 with margins.
 - Fixtures in `e2e/fixtures/images/` were generated with Pillow and pillow-heif in a throwaway venv (not a project dependency).
+
+## P5: Arabic locale and RTL (2026-11-26)
+
+### Choices
+- **AR pages** (plan 9.1): `/ar` (image tool + links), `/ar/image-to-pdf`, `/ar/epub-to-pdf`, `/ar/privacy`, `/ar/terms`, and `/ar/404` (Workers assets serves the nearest `404.html`). `/about` is EN only.
+- **hreflang** is computed in `Base.astro` from one list (`BILINGUAL` in `data/tools.ts`: home, image-to-pdf, epub-to-pdf, privacy, terms). Those pages get `en`, `ar` and `x-default` (pointing to en); all other pages get none. The language switch goes to the same page in the other language when it exists, otherwise to that language's home.
+- **Search phrasing:** AR title and H1 use the researched phrasing without the hamza (`تحويل الصور الى PDF مجانا`, `تحويل EPUB الى PDF`). Body copy uses standard spelling (`إلى`).
+- **Related links on AR pages:** there are only 2 AR tool pages, so each links to the other (plus "all tools"), instead of the 3 related tools EN pages have. The SEO lint allows this for AR only.
+- **Font:** IBM Plex Sans Arabic (OFL) self-hosted, Arabic subset only, 400 and 700 (about 43 KB each, it isn't a variable font). The 400 weight is preloaded on AR pages. Inter stays as the fallback for Latin text in Arabic pages.
+- **Layout** uses logical properties throughout (`ms-`, `start-`, `end-`). The image tool's arrow icons flip with `rtl:rotate-180`, so "earlier" points toward position 1 on the right. The logo is `dir="ltr"` so "PDF Ferry" reads correctly.
+- **Image download name in Arabic:** `صور.pdf`.
+- **All Arabic copy is a draft** (`ar.json`, both AR content files, and AR privacy and terms): `needsNativeReview: true`. Reviewer notes: Arabic plurals in "{pages} صفحات" are not number-aware yet, and lines mixing English brand names follow default bidi ordering.
+
+### Verified
+- A real Arabic EPUB converted through the local API: page 2 body text has correctly joined letters and right-to-left alignment (`containers/converter/test/artifacts/arabic-p2.png`). This backs up the claim on `/ar/epub-to-pdf`.
+- SEO lint now also checks hreflang reciprocity (every alternate exists, links back with the same set, has the right `lang`, and x-default points to en) and that related links resolve. It passes on 19 pages.
+- `e2e/rtl.ar.spec.ts` (about 5 s):
+  - On all 3 AR pages: `dir=rtl`, the logo on the right and the language switch on the left, the h1 text starting at the right edge, Plex Arabic in use, no horizontal overflow, and full-page screenshot baselines.
+  - The 3-image AR flow: image 1 is right of image 2, and the PDF keeps the order, named `صور.pdf`.
+  - The hreflang pairs and the language switch.

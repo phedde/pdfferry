@@ -1,10 +1,10 @@
 ---
-import { EN_TOOLS } from "../data/tools";
+import { toolsFor } from "../data/tools";
 import { localePath, type Locale } from "../i18n";
 
 interface Props { heading: string; slugs: string[]; locale: Locale; allToolsLabel: string; labels?: Record<string, string> }
 const { heading, slugs, locale, allToolsLabel, labels = {} } = Astro.props;
-const label = (slug: string) => labels[slug] ?? EN_TOOLS.find((t) => t.slug === slug)?.label ?? slug;
+const label = (slug: string) => labels[slug] ?? toolsFor(locale).find((t) => t.slug === slug)?.label ?? slug;
 ---
 <nav aria-labelledby="related-h" class="mt-12">
   <h2 id="related-h" class="text-2xl font-bold text-slate-900">{heading}</h2>

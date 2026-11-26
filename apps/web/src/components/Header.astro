@@ -1,39 +1,51 @@
 ---
 import Logo from "./Logo.astro";
 import { strings, localePath, type Locale } from "../i18n";
-import { EN_TOOLS } from "../data/tools";
+import { BILINGUAL, toolsFor } from "../data/tools";
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { locale: Locale; slug: string }
+const { locale, slug } = Astro.props;
 const t = strings(locale);
-const current = Astro.url.pathname.replace(/\/$/, "");
+const tools = toolsFor(locale);
+const other: Locale = locale === "en" ? "ar" : "en";
+// Switch to the same page in the other language when it exists, else to its home page.
+const switchHref = localePath(other, BILINGUAL.has(slug) ? slug : "");
+const short = (label: string) => (locale === "en" ? label.replace(" to PDF", "") : label);
 ---
 <header class="border-b border-slate-200 bg-white">
   <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-    <a href={localePath(locale)} class="flex items-center gap-2 text-lg font-bold text-slate-900">
+    <a href={localePath(locale)} class="flex items-center gap-2 text-lg font-bold text-slate-900" dir="ltr">
       <Logo class="h-8 w-8" />
       <span>{t.site.name}</span>
     </a>
-    <nav aria-label={t.nav.label}>
-      <details class="relative md:hidden">
-        <summary class="cursor-pointer list-none rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">{t.nav.tools}</summary>
-        <ul class="absolute end-0 z-20 mt-2 w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
-          {EN_TOOLS.map((tool) => (
-            <li><a href={`/${tool.slug}`} class="block rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{tool.label}</a></li>
+    <div class="flex items-center gap-1">
+      <nav aria-label={t.nav.label}>
+        <details class="relative md:hidden">
+          <summary class="cursor-pointer list-none rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">{t.nav.tools}</summary>
+          <ul class="absolute end-0 z-20 mt-2 w-60 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+            {tools.map((tool) => (
+              <li><a href={localePath(locale, tool.slug)} class="block rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">{tool.label}</a></li>
+            ))}
+          </ul>
+        </details>
+        <ul class="hidden items-center gap-1 md:flex">
+          {tools.map((tool) => (
+            <li>
+              <a
+                href={localePath(locale, tool.slug)}
+                aria-current={slug === tool.slug ? "page" : undefined}
+                class="rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=page]:text-brand-700"
+              >{short(tool.label)}</a>
+            </li>
           ))}
         </ul>
-      </details>
-      <ul class="hidden items-center gap-1 md:flex">
-        {EN_TOOLS.map((tool) => (
-          <li>
-            <a
-              href={`/${tool.slug}`}
-              aria-current={current === `/${tool.slug}` ? "page" : undefined}
-              class="rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 aria-[current=page]:text-brand-700"
-            >{tool.label.replace(" to PDF", "")}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+      </nav>
+      <a
+        href={switchHref}
+        hreflang={other}
+        lang={other}
+        class="ms-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+      >{t.nav.switchLang}</a>
+    </div>
   </div>
 </header>
